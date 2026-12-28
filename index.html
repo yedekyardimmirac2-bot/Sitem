@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DARK SYSTEM X 3.1</title>
+<style>
+:root{--g:#00ff75;--bg:#020805;--p:#06120a;--line:#17482b;--fs:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#d9ffe5;font-family:monospace;font-size:var(--fs)}
+header{padding:18px;background:#08120c;border-bottom:1px solid var(--line)}
+.logo{font-size:23px;color:var(--g);font-weight:bold}
+.sub{color:#71947b;font-size:11px;margin-top:5px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#061009;position:sticky;top:0;z-index:5}
+button{background:#092012;color:var(--g);border:1px solid #205b35;padding:12px;border-radius:10px;font:inherit;cursor:pointer}
+nav button{flex-shrink:0}
+nav button.active{background:#124b27;border-color:var(--g)}
+main{max-width:850px;margin:auto;padding:14px}
+.page{display:none}
+.page.active{display:block}
+.card{background:var(--p);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px}
+h2,h3{color:var(--g);margin:0 0 10px}
+p{color:#a6c7af;line-height:1.5;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#020903;border:1px solid var(--line);border-radius:12px;padding:16px 8px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--g);margin-bottom:6px}
+.small{font-size:11px;color:#789a80}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;background:#020805;color:#fff;border:1px solid var(--line);border-radius:8px;font:inherit}
+textarea{min-height:95px}
+label{color:#a6c7af;font-size:13px}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.row input,.row select{min-width:0;flex:1}
+#terminalOutput,#aiChatBox{height:210px;overflow:auto;white-space:pre-wrap;background:#000;border:1px solid var(--line);padding:12px;color:var(--g)}
+#aiChatBox{height:240px}
+.item{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.item span{overflow-wrap:anywhere}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#56765e;font-size:12px}
+#qrResult img{width:220px;max-width:100%;display:block;margin:14px auto}
+.danger{background:#240808;color:#ff6b6b;border-color:#782424}
+#mapWrap{background:#010704;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px;touch-action:none}
+#worldSvg{width:100%;height:auto;display:block}
+.continent{fill:#0b301a;stroke:var(--g);stroke-width:.55;cursor:pointer}
+.continent:hover{fill:#176337}
+.latlon{stroke:#0d2c19;stroke-width:.45}
+.eq{stroke:#1d663b;stroke-width:.75;stroke-dasharray:4 4}
+.city-dot{fill:var(--g);cursor:pointer;stroke:#020805;stroke-width:.8}
+.city-label{fill:#d9ffe5;font-size:5px;pointer-events:none}
+.region-label{fill:#54ad78;font-size:6.2px;letter-spacing:1.1px;pointer-events:none}
+#gmapFrame{width:100%;height:320px;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#010704}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">DARK SYSTEM X</div>
+<div class="sub">VERSION 3.1 • ULTRA LITE</div>
+</header>
+
+<nav id="mainMenu">
+<button class="active" data-page="home">ANA SAYFA</button>
+<button data-page="account">HESAP</button>
+<button data-page="terminal">TERMİNAL</button>
+<button data-page="ai">YZ ASİSTAN</button>
+<button data-page="files">DOSYALAR</button>
+<button data-page="qr">QR</button>
+<button data-page="password">PAROLA</button>
+<button data-page="calc">HESAPLAYICI</button>
+<button data-page="convert">BİRİM</button>
+<button data-page="timer">SAYAÇ</button>
+<button data-page="texttools">METİN</button>
+<button data-page="map">HARİTA</button>
+<button data-page="population">NÜFUS</button>
+<button data-page="network">AĞ</button>
+<button data-page="notes">NOTLAR</button>
+<button data-page="vault">KASA</button>
+<button data-page="game">OYUN</button>
+<button data-page="profile">AYARLAR</button>
+</nav>
+
+<main>
+<section class="page active" id="home">
+<div class="card">
+<h2>DARK SYSTEM X</h2>
+<p>Gelişmiş yerel sistem paneli. Üst menüden bir bölüm seç.</p>
+<div class="grid">
+<div class="stat"><b>3.1</b><span class="small">Sürüm</span></div>
+<div class="stat"><b>LOCAL</b><span class="small">Mod</span></div>
+<div class="stat"><b id="clock">--:--</b><span class="small">Saat</span></div>
+<div class="stat"><b id="loginStatus">KİLİTLİ</b><span class="small">Hesap</span></div>
+<div class="stat"><b id="homeOpenTasks">0</b><span class="small">Bekleyen Görev</span></div>
+<div class="stat"><b id="homeNoteLines">0</b><span class="small">Not Satırı</span></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button onclick="show('notes')">NOTLARA GİT</button>
+<button onclick="show('ai')">YZ ASİSTAN</button>
+<button onclick="quickCleanHome()">ALANLARI TEMİZLE</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="account">
+<div class="card">
+<h2>YEREL HESAP</h2>
+<div id="registerBox">
+<input id="regName" placeholder="Kullanıcı adı">
+<input id="regPass" type="password" placeholder="En az 6 karakter parola">
+<button onclick="register()">KAYIT OL</button>
+</div>
+<div id="loginBox">
+<h3>Giriş yap</h3>
+<input id="loginName" placeholder="Kullanıcı adı">
+<input id="loginPass" type="password" placeholder="Parola">
+<button onclick="login()">GİRİŞ</button>
+</div>
+<div id="accountInfo" class="hidden">
+<p id="accountName"></p>
+<button onclick="logout()">ÇIKIŞ</button>
+<button onclick="removeAccount()">HESABI SİL</button>
+</div>
+<p id="accountMsg"></p>
+</div>
+</section>
+
+<section class="page" id="terminal">
+<div class="card">
+<h2>DSX TERMİNAL</h2>
+<div id="terminalOutput">DARK SYSTEM X
+Terminal hazır.
+help yazarak komutları gör.</div>
+<div class="row">
+<input id="command" placeholder="Komut yaz (örn: calc 15*4, theme blue, note merhaba)...">
+<button onclick="runCommand()">ÇALIŞTIR</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="ai">
+<div class="card">
+<h2>YZ ASİSTAN + WIKIPEDIA</h2>
+<p class="small">Yerel komutlar/notlar/görevler çevrimdışı çalışır; genel konularda açık olan Türkçe Wikipedia özet araması kullanılır.</p>
+<label><input id="useWikiAI" type="checkbox" checked style="width:auto"> Türkçe Wikipedia özet araması (internet gerekir)</label>
+<div id="aiChatBox">YZ Asistan hazır.
+Örnekler: "notlarımı özetle", "görev ekle: rapor hazırla", "nüfus türkiye", "25 * 18", "satürn nedir"</div>
+<div class="row">
+<input id="aiInput" placeholder="Bir konu, soru veya komut yaz...">
+<button onclick="askLocalAI()">GÖNDER</button>
+<button onclick="clearAIChat()">TEMİZLE</button>
+</div>
+<div class="row" style="margin-top:4px">
+<button onclick="quickAIPrompt('notlarımı özetle')">NOTLARI ÖZETLE</button>
+<button onclick="quickAIPrompt('görevler')">GÖREVLERİ SAY</button>
+<button onclick="quickAIPrompt('nüfus türkiye')">TÜRKİYE NÜFUS</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="files">
+<div class="card">
+<h2>DOSYA YÖNETİCİSİ</h2>
+<input type="file" id="fileInput" multiple>
+<div id="fileList"></div>
+</div>
+</section>
+
+<section class="page" id="qr">
+<div class="card">
+<h2>QR OLUŞTURUCU</h2>
+<textarea id="qrText" placeholder="Metin veya bağlantı gir..."></textarea>
+<button onclick="makeQR()">QR OLUŞTUR</button>
+<div id="qrResult"></div>
+<p class="small">QR oluşturmak için internet bağlantısı gerekir.</p>
+</div>
+</section>
+
+<section class="page" id="password">
+<div class="card">
+<h2>PAROLA ÜRETİCİ</h2>
+<label>Parola uzunluğu</label>
+<input id="passLength" type="number" value="20" min="8" max="64">
+<label><input id="useNumbers" type="checkbox" checked style="width:auto"> Sayılar</label>
+<label><input id="useSymbols" type="checkbox" checked style="width:auto"> Semboller</label>
+<button onclick="generatePassword()">PAROLA ÜRET</button>
+<input id="generatedPass" readonly placeholder="Üretilen parola">
+<button onclick="copyPassword()">KOPYALA</button>
+<p id="passMsg"></p>
+<div class="stat"><b id="passStrength">-</b><span class="small">Parola Güç Göstergesi</span></div>
+</div>
+</section>
+
+<section class="page" id="calc">
+<div class="card">
+<h2>HESAPLAYICI</h2>
+<input id="calcExpr" placeholder="Örn: (12 + 8) * 3 / 2">
+<div class="row">
+<button onclick="calculateExpr()">HESAPLA</button>
+<button onclick="clearCalc()">TEMİZLE</button>
+</div>
+<div class="stat" style="margin-top:12px"><b id="calcResult">0</b><span class="small">Sonuç</span></div>
+</div>
+</section>
+
+<section class="page" id="convert">
+<div class="card">
+<h2>BİRİM DÖNÜŞTÜRÜCÜ</h2>
+<p class="small">Tamamen çevrimdışı çalışan uzunluk, sıcaklık, ağırlık ve veri boyutu dönüştürücü.</p>
+<label>Kategori</label>
+<select id="unitCategory" onchange="populateUnitOptions()">
+<option value="length">Uzunluk</option>
+<option value="temp">Sıcaklık</option>
+<option value="weight">Ağırlık</option>
+<option value="data">Veri Boyutu</option>
+</select>
+<input id="unitValue" type="number" step="any" value="1" oninput="convertUnits()">
+<div class="row">
+<select id="unitFrom" onchange="convertUnits()"></select>
+<select id="unitTo" onchange="convertUnits()"></select>
+</div>
+<div class="stat" style="margin-top:12px"><b id="unitResult">-</b><span class="small" id="unitFormula">Dönüştürülen değer</span></div>
+</div>
+</section>
+
+<section class="page" id="timer">
+<div class="card">
+<h2>KRONOMETRE</h2>
+<div class="stat"><b id="swDisplay">00:00.0</b><span class="small">Kronometre Süresi</span></div>
+<div class="row" style="margin-top:10px">
+<button onclick="startStopwatch()">BAŞLAT</button>
+<button onclick="stopStopwatch()">DURDUR</button>
+<button onclick="resetStopwatch()">SIFIRLA</button>
+</div>
+</div>
+<div class="card">
+<h2>GERİ SAYIM ZAMANLAYICISI</h2>
+<input id="cdSeconds" type="number" min="1" max="86400" value="60" placeholder="Saniye (ör: 60)">
+<div class="stat"><b id="cdDisplay">01:00</b><span class="small">Kalan Süre</span></div>
+<div class="row" style="margin-top:10px">
+<button onclick="startCountdown()">BAŞLAT</button>
+<button onclick="stopCountdown()">DURDUR</button>
+<button onclick="resetCountdown()">SIFIRLA</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="texttools">
+<div class="card">
+<h2>METİN ARAÇLARI</h2>
+<textarea id="toolText" placeholder="Analiz veya dönüştürmek için metin yaz..." oninput="updateTextStats()"></textarea>
+<div class="grid">
+<div class="stat"><b id="statChars">0</b><span class="small">Karakter</span></div>
+<div class="stat"><b id="statWords">0</b><span class="small">Kelime</span></div>
+<div class="stat"><b id="statLines">0</b><span class="small">Satır</span></div>
+<div class="stat"><b id="statNoSpace">0</b><span class="small">Boşluksuz</span></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button onclick="transformToolText('upper')">BÜYÜK HARF</button>
+<button onclick="transformToolText('lower')">KÜÇÜK HARF</button>
+<button onclick="transformToolText('trimLines')">SATIRLARI KIRP</button>
+<button onclick="clearToolText()">TEMİZLE</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="map">
+<div class="card">
+<h2>DÜNYA HARİTASI</h2>
+<p class="small">Kıta, ada veya şehirlere tıkla; sürükle veya tekerlekle yakınlaştır. Google Haritalar için internet gerekir.</p>
+<div class="row">
+<button onclick="mapZoom(1.35)">YAKINLAŞTIR (+)</button>
+<button onclick="mapZoom(0.74)">UZAKLAŞTIR (-)</button>
+<button onclick="mapReset()">SIFIRLA</button>
+</div>
+<div id="mapWrap">
+<svg id="worldSvg" viewBox="0 0 800 400">
+<g id="mapLayer">
+<line class="latlon" x1="0" y1="60" x2="800" y2="60"/>
+<line class="latlon" x1="0" y1="130" x2="800" y2="130"/>
+<line class="eq" x1="0" y1="200" x2="800" y2="200"/>
+<line class="latlon" x1="0" y1="270" x2="800" y2="270"/>
+<line class="latlon" x1="0" y1="340" x2="800" y2="340"/>
+<line class="latlon" x1="100" y1="0" x2="100" y2="400"/>
+<line class="latlon" x1="200" y1="0" x2="200" y2="400"/>
+<line class="latlon" x1="300" y1="0" x2="300" y2="400"/>
+<line class="latlon" x1="400" y1="0" x2="400" y2="400"/>
+<line class="latlon" x1="500" y1="0" x2="500" y2="400"/>
+<line class="latlon" x1="600" y1="0" x2="600" y2="400"/>
+<line class="latlon" x1="700" y1="0" x2="700" y2="400"/>
+
+<path class="continent" onclick="selectRegion('Kuzey Amerika','~24.7M km² | 23 Ülke | ABD, Kanada, Meksika')" d="M26,74 L36,60 L48,50 L64,46 L82,42 L102,40 L124,38 L146,36 L168,38 L190,44 L212,50 L232,58 L248,70 L254,84 L244,94 L230,100 L222,110 L218,122 L212,134 L204,146 L194,156 L180,162 L170,168 L172,178 L184,186 L198,194 L210,200 L204,206 L190,200 L174,190 L158,182 L142,172 L126,162 L112,150 L102,136 L94,120 L84,104 L70,92 L52,84 L34,78 Z"/>
+<path class="continent" onclick="selectRegion('Alaska','~1.7M km² | Kuzeybatı Kuzey Amerika')" d="M14,54 L26,48 L42,50 L48,58 L38,66 L22,64 Z"/>
+<path class="continent" onclick="selectRegion('Baffin Adası','~507K km² | Kanada Arktik')" d="M204,34 L228,30 L242,40 L230,52 L208,48 Z"/>
+<path class="continent" onclick="selectRegion('Grönland','~2.16M km² | Kuzey Atlantik')" d="M244,20 L268,15 L296,15 L320,22 L332,36 L324,52 L306,62 L282,66 L262,58 L248,42 Z"/>
+<path class="continent" onclick="selectRegion('İzlanda','~103K km² | Kuzey Atlantik')" d="M332,54 L346,52 L354,58 L348,66 L336,64 Z"/>
+<path class="continent" onclick="selectRegion('Küba','~110K km² | Karayipler')" d="M196,174 L214,172 L222,176 L204,178 Z"/>
+<path class="continent" onclick="selectRegion('Hispanyola & Porto Riko','~85K km² | Karayipler')" d="M226,178 L244,177 L246,182 L228,182 Z"/>
+
+<path class="continent" onclick="selectRegion('Güney Amerika','~17.8M km² | 12 Ülke | Brezilya, Arjantin, Şili, Peru, Kolombiya')" d="M196,206 L212,202 L228,204 L246,210 L264,218 L282,228 L296,240 L304,256 L300,272 L290,288 L278,304 L266,320 L256,338 L246,356 L236,368 L226,370 L220,352 L218,332 L214,310 L210,288 L204,266 L198,244 L192,224 Z"/>
+
+<path class="continent" onclick="selectRegion('Avrupa','~10.2M km² | ~44 Ülke | İskandinavya, Orta Avrupa, Akdeniz, Balkanlar')" d="M364,90 L372,80 L384,76 L396,72 L406,62 L416,50 L428,44 L442,46 L454,54 L464,64 L468,78 L464,92 L454,102 L444,110 L432,116 L420,120 L408,118 L398,124 L388,120 L376,124 L364,118 L358,106 Z"/>
+<path class="continent" onclick="selectRegion('İtalya','~301K km² | Güney Avrupa Yarımadası')" d="M402,106 L408,104 L414,114 L410,118 L404,110 Z"/>
+<path class="continent" onclick="selectRegion('Birleşik Krallık','~243K km² | Avrupa')" d="M368,66 L378,64 L382,78 L376,86 L366,82 Z"/>
+<path class="continent" onclick="selectRegion('İrlanda','~70K km² | Atlantik')" d="M358,72 L365,70 L366,80 L359,80 Z"/>
+
+<path class="continent" onclick="selectRegion('Afrika','~30.3M km² | 54 Ülke | Sahra, Nil, Kongo, Doğu & Güney Afrika')" d="M362,138 L382,132 L404,132 L428,134 L450,142 L470,154 L486,170 L496,188 L496,208 L488,228 L478,248 L468,270 L458,292 L446,312 L432,324 L418,326 L406,316 L398,294 L390,268 L382,242 L372,218 L360,196 L352,176 L354,154 Z"/>
+<path class="continent" onclick="selectRegion('Madagaskar','~587K km² | Hint Okyanusu')" d="M474,268 L486,264 L490,284 L484,304 L474,302 L470,282 Z"/>
+
+<path class="continent" onclick="selectRegion('Asya','~44.6M km² | 48 Ülke | Türkiye, Orta Doğu, Orta Asya, Hindistan, Çin, Doğu Asya')" d="M446,112 L458,102 L466,84 L466,64 L484,52 L510,46 L542,42 L578,40 L618,42 L658,46 L698,54 L732,66 L752,80 L744,92 L722,98 L706,110 L694,126 L682,144 L668,162 L654,178 L638,186 L624,174 L616,192 L604,204 L592,188 L578,168 L564,186 L550,202 L536,184 L520,166 L502,162 L484,150 L466,138 L452,126 Z"/>
+<path class="continent" onclick="selectRegion('Hindistan Yarımadası','~3.29M km² | Güney Asya')" d="M558,164 L580,164 L574,188 L564,200 L554,184 Z"/>
+<path class="continent" onclick="selectRegion('Sri Lanka','~65K km² | Hint Okyanusu')" d="M572,204 L577,204 L575,211 L571,210 Z"/>
+<path class="continent" onclick="selectRegion('Japonya','~378K km² | Doğu Asya')" d="M698,106 L708,102 L714,116 L710,130 L700,138 L694,132 L696,118 Z"/>
+<path class="continent" onclick="selectRegion('Tayvan','~36K km² | Doğu Asya')" d="M674,158 L679,156 L680,166 L675,167 Z"/>
+<path class="continent" onclick="selectRegion('Filipinler','~300K km² | Güneydoğu Asya')" d="M666,178 L674,176 L676,194 L668,198 L664,188 Z"/>
+<path class="continent" onclick="selectRegion('Sumatra','~473K km² | Endonezya')" d="M604,210 L622,216 L626,222 L606,216 Z"/>
+<path class="continent" onclick="selectRegion('Cava','~132K km² | Endonezya')" d="M628,224 L650,225 L650,229 L628,228 Z"/>
+<path class="continent" onclick="selectRegion('Borneo','~743K km² | Güneydoğu Asya')" d="M636,196 L656,194 L660,210 L642,214 L634,204 Z"/>
+<path class="continent" onclick="selectRegion('Yeni Gine','~786K km² | Okyanusya')" d="M676,224 L706,226 L718,236 L690,238 L674,232 Z"/>
+
+<path class="continent" onclick="selectRegion('Avustralya','~7.7M km² | Okyanusya')" d="M622,266 L646,258 L676,256 L704,264 L722,278 L728,298 L716,318 L692,328 L662,328 L636,316 L622,298 L618,280 Z"/>
+<path class="continent" onclick="selectRegion('Tazmanya','~68K km² | Avustralya')" d="M694,334 L704,334 L702,342 L694,342 Z"/>
+<path class="continent" onclick="selectRegion('Yeni Zelanda','~268K km² | Güney Pasifik')" d="M744,324 L754,320 L756,334 L746,352 L738,348 L742,334 Z"/>
+
+<path class="continent" onclick="selectRegion('Antarktika','~14.2M km² | Güney Kutbu')" d="M75,382 L200,378 L350,376 L500,376 L645,378 L722,384 L738,398 L62,398 Z"/>
+
+<text class="region-label" x="96" y="96">KUZEY AMERİKA</text>
+<text class="region-label" x="212" y="268">GÜNEY AMERİKA</text>
+<text class="region-label" x="386" y="100">AVRUPA</text>
+<text class="region-label" x="394" y="205">AFRİKA</text>
+<text class="region-label" x="546" y="108">ASYA</text>
+<text class="region-label" x="646" y="294">AVUSTRALYA</text>
+
+<circle class="city-dot" cx="445" cy="112" r="2.7" onclick="selectCity('İstanbul',3,'41.0°N, 28.9°E')"/>
+<text class="city-label" x="448.5" y="111.5">İstanbul</text>
+<circle class="city-dot" cx="456" cy="115" r="2.3" onclick="selectCity('Ankara',3,'39.9°N, 32.8°E')"/>
+<text class="city-label" x="459.5" y="116.5">Ankara</text>
+<circle class="city-dot" cx="442" cy="118" r="2.2" onclick="selectCity('İzmir',3,'38.4°N, 27.1°E')"/>
+<text class="city-label" x="425" y="120.5">İzmir</text>
+<circle class="city-dot" cx="454" cy="119" r="2.2" onclick="selectCity('Antalya',3,'36.9°N, 30.7°E')"/>
+<text class="city-label" x="457.5" y="122">Antalya</text>
+<circle class="city-dot" cx="461" cy="114" r="2.2" onclick="selectCity('Trabzon',3,'41.0°N, 39.7°E')"/>
+<text class="city-label" x="464" y="111">Trabzon</text>
+<circle class="city-dot" cx="468" cy="115" r="2.4" onclick="selectCity('Iğdır',3,'39.9°N, 44.0°E')"/>
+<text class="city-label" x="471.5" y="115.5">Iğdır</text>
+
+<circle class="city-dot" cx="375" cy="80" r="2.5" onclick="selectCity('Londra',0,'51.5°N, 0.1°W')"/>
+<text class="city-label" x="352" y="79">Londra</text>
+<circle class="city-dot" cx="384" cy="92" r="2.2" onclick="selectCity('Paris',1,'48.8°N, 2.3°E')"/>
+<text class="city-label" x="367" y="93">Paris</text>
+<circle class="city-dot" cx="372" cy="108" r="2.2" onclick="selectCity('Madrid',1,'40.4°N, 3.7°W')"/>
+<text class="city-label" x="352" y="109.5">Madrid</text>
+<circle class="city-dot" cx="404" cy="104" r="2.2" onclick="selectCity('Roma',1,'41.9°N, 12.5°E')"/>
+<text class="city-label" x="407.5" y="104">Roma</text>
+<circle class="city-dot" cx="426" cy="116" r="2.2" onclick="selectCity('Atina',2,'37.9°N, 23.7°E')"/>
+<text class="city-label" x="411" y="117.5">Atina</text>
+<circle class="city-dot" cx="440" cy="76" r="2.4" onclick="selectCity('Moskova',3,'55.7°N, 37.6°E')"/>
+<text class="city-label" x="443.5" y="76">Moskova</text>
+
+<circle class="city-dot" cx="116" cy="124" r="2.3" onclick="selectCity('Los Angeles',-8,'34.0°N, 118.2°W')"/>
+<text class="city-label" x="82" y="125.5">Los Angeles</text>
+<circle class="city-dot" cx="152" cy="112" r="2.2" onclick="selectCity('Chicago',-6,'41.9°N, 87.6°W')"/>
+<text class="city-label" x="131" y="111">Chicago</text>
+<circle class="city-dot" cx="212" cy="112" r="2.5" onclick="selectCity('New York',-5,'40.7°N, 74.0°W')"/>
+<text class="city-label" x="181" y="110">New York</text>
+<circle class="city-dot" cx="176" cy="160" r="2.2" onclick="selectCity('Meksiko',-6,'19.4°N, 99.1°W')"/>
+<text class="city-label" x="154" y="161.5">Meksiko</text>
+<circle class="city-dot" cx="216" cy="242" r="2.2" onclick="selectCity('Lima',-5,'12.0°S, 77.0°W')"/>
+<text class="city-label" x="202" y="243">Lima</text>
+<circle class="city-dot" cx="272" cy="272" r="2.5" onclick="selectCity('São Paulo',-3,'23.5°S, 46.6°W')"/>
+<text class="city-label" x="275.5" y="273.5">São Paulo</text>
+<circle class="city-dot" cx="246" cy="322" r="2.2" onclick="selectCity('Buenos Aires',-3,'34.6°S, 58.4°W')"/>
+<text class="city-label" x="250" y="323">Buenos Aires</text>
+
+<circle class="city-dot" cx="448" cy="148" r="2.5" onclick="selectCity('Kahire',2,'30.0°N, 31.2°E')"/>
+<text class="city-label" x="451.5" y="149.5">Kahire</text>
+<circle class="city-dot" cx="384" cy="152" r="2.2" onclick="selectCity('Kazablanka',1,'33.6°N, 7.6°W')"/>
+<text class="city-label" x="352" y="153">Kazablanka</text>
+<circle class="city-dot" cx="468" cy="204" r="2.2" onclick="selectCity('Nairobi',3,'1.3°S, 36.8°E')"/>
+<text class="city-label" x="471.5" y="205">Nairobi</text>
+<circle class="city-dot" cx="426" cy="316" r="2.3" onclick="selectCity('Cape Town',2,'33.9°S, 18.4°E')"/>
+<text class="city-label" x="429.5" y="317.5">Cape Town</text>
+
+<circle class="city-dot" cx="502" cy="148" r="2.3" onclick="selectCity('Dubai',4,'25.2°N, 55.3°E')"/>
+<text class="city-label" x="505.5" y="149.5">Dubai</text>
+<circle class="city-dot" cx="566" cy="176" r="2.2" onclick="selectCity('Yeni Delhi',5.5,'28.6°N, 77.2°E')"/>
+<text class="city-label" x="542" y="177">Yeni Delhi</text>
+<circle class="city-dot" cx="628" cy="222" r="2.2" onclick="selectCity('Singapur',8,'1.3°N, 103.8°E')"/>
+<text class="city-label" x="631.5" y="223.5">Singapur</text>
+<circle class="city-dot" cx="644" cy="114" r="2.3" onclick="selectCity('Pekin',8,'39.9°N, 116.4°E')"/>
+<text class="city-label" x="624" y="112.5">Pekin</text>
+<circle class="city-dot" cx="684" cy="122" r="2.2" onclick="selectCity('Seul',9,'37.5°N, 127.0°E')"/>
+<text class="city-label" x="669" y="124.5">Seul</text>
+<circle class="city-dot" cx="702" cy="120" r="2.5" onclick="selectCity('Tokyo',9,'35.7°N, 139.7°E')"/>
+<text class="city-label" x="705.5" y="121.5">Tokyo</text>
+<circle class="city-dot" cx="706" cy="312" r="2.5" onclick="selectCity('Sidney',11,'33.9°S, 151.2°E')"/>
+<text class="city-label" x="684" y="310.5">Sidney</text>
+</g>
+</svg>
+</div>
+<div class="stat" style="margin-top:12px">
+<b id="mapInfoTitle">Bölge veya şehir seç</b>
+<span class="small" id="mapInfoDetail">Harita üzerindeki noktalara tıklayarak bilgileri görüntüle.</span>
+</div>
+<div class="row" style="margin-top:10px">
+<select id="distCityA" onchange="calcMapDistance()"></select>
+<select id="distCityB" onchange="calcMapDistance()"></select>
+</div>
+<div class="stat"><b id="mapDistResult">-</b><span class="small">İki Şehir Arası Kuş Uçuşu Mesafe</span></div>
+<div class="row" style="margin-top:10px">
+<button onclick="openSelectedInGoogleMaps()">GOOGLE HARİTALAR'DA AÇ</button>
+<button onclick="openRouteInGoogleMaps()">ROTA AÇ</button>
+<button onclick="toggleGoogleEmbed()">GÖMÜLÜ HARİTA</button>
+</div>
+<iframe id="gmapFrame" class="hidden" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Haritalar"></iframe>
+</div>
+</section>
+
+<section class="page" id="population">
+<div class="card">
+<h2>NÜFUS SİMÜLASYONU</h2>
+<p class="small">Tahmini yıllık net artış hızına göre çalışan canlı simülasyon (resmi anlık sayım değildir).</p>
+<div class="row">
+<input id="popSearch" placeholder="Kıta veya ülke ara..." oninput="renderPop()">
+<select id="popType" onchange="renderPop()" style="max-width:150px">
+<option value="all">Tümü</option>
+<option value="continent">Kıtalar</option>
+<option value="country">Ülkeler</option>
+</select>
+<select id="popSort" onchange="renderPop()" style="max-width:165px">
+<option value="default">Varsayılan Sıra</option>
+<option value="pop_desc">Nüfusa Göre</option>
+<option value="rate_desc">Artış Hızına Göre</option>
+</select>
+<select id="popTarget" onchange="updateSimTarget()" style="max-width:185px">
+<option value="selected">Listelenen Toplam</option>
+</select>
+</div>
+<div class="grid" style="margin-bottom:12px">
+<div class="stat"><b id="popLive">-</b><span class="small" id="popLiveLabel">Canlı Simülasyon</span></div>
+<div class="stat"><b id="popRate">+0.00/sn</b><span class="small">Tahmini Net Artış</span></div>
+</div>
+<div id="popList"></div>
+</div>
+</section>
+
+<section class="page" id="network">
+<div class="card">
+<h2>AĞ BİLGİLERİ</h2>
+<div class="stat"><b id="connection">Bilinmiyor</b><span class="small">Bağlantı türü</span></div>
+<div class="stat"><b id="onlineState">-</b><span class="small">İnternet durumu</span></div>
+<div class="stat"><b id="publicIP">Sorgulanmadı</b><span class="small">Genel IP</span></div>
+<div class="stat"><b id="envMeta">-</b><span class="small">Ekran ve Dil</span></div>
+<button onclick="networkInfo()">YENİLE</button>
+<button onclick="getIP()">IP SORGULA</button>
+</div>
+</section>
+
+<section class="page" id="notes">
+<div class="card">
+<h2>NOT DEFTERİ</h2>
+<textarea id="notesText" placeholder="Notlarını yaz..." oninput="updateHomeSummary()"></textarea>
+<button onclick="saveNotes()">KAYDET</button>
+<button onclick="clearNotes()">TEMİZLE</button>
+<p id="notesMsg"></p>
+</div>
+<div class="card">
+<h2>GÖREV LİSTESİ</h2>
+<input id="taskInput" placeholder="Yeni görev">
+<div class="row">
+<button onclick="addTask()">GÖREV EKLE</button>
+<select id="taskFilter" onchange="renderTasks()" style="max-width:180px">
+<option value="all">Tümü</option>
+<option value="open">Bekleyen</option>
+<option value="done">Tamamlanan</option>
+</select>
+</div>
+<div id="taskList"></div>
+</div>
+<div class="card">
+<h2>JSON YEDEKLEME</h2>
+<p class="small">Not ve görevlerini JSON olarak dışa aktar veya geri yükle.</p>
+<div class="row">
+<button onclick="exportNotesJSON()">JSON İNDİR</button>
+<button onclick="triggerImportJSON()">JSON YÜKLE</button>
+</div>
+<input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden">
+<p id="backupMsg"></p>
+</div>
+</section>
+
+<section class="page" id="vault">
+<div class="card">
+<h2>ŞİFRELİ KASA</h2>
+<textarea id="vaultNote" placeholder="Gizli not..."></textarea>
+<input id="vaultPassword" type="password" placeholder="Kasa parolası">
+<button onclick="saveVault()">ŞİFRELE VE KAYDET</button>
+<button onclick="openVault()">KASAYI AÇ</button>
+<button onclick="deleteVault()">KASAYI SİL</button>
+<p id="vaultMsg"></p>
+</div>
+</section>
+
+<section class="page" id="game">
+<div class="card">
+<h2>SAYI TAHMİN OYUNU</h2>
+<p>1 ile 100 arasında bir sayı tuttum.</p>
+<input id="guess" type="number" placeholder="Tahminin">
+<button onclick="guessNumber()">TAHMİN ET</button>
+<button onclick="newGame()">YENİ OYUN</button>
+<p id="gameMsg">Oyun hazır.</p>
+</div>
+</section>
+
+<section class="page" id="profile">
+<div class="card">
+<h2>TEMA</h2>
+<select id="theme" onchange="changeTheme()">
+<option value="#00ff75">Matrix yeşili</option>
+<option value="#00d9ff">Siber mavi</option>
+<option value="#c77dff">Mor</option>
+<option value="#ffbd39">Altın</option>
+</select>
+<label>Yazı boyutu</label>
+<select id="fontSize" onchange="changeFontSize()">
+<option value="13px">Küçük</option>
+<option value="14px" selected>Normal</option>
+<option value="16px">Büyük</option>
+</select>
+</div>
+<div class="card">
+<h2>VERİ YÖNETİMİ</h2>
+<p>Notlar, görevler, kasa ve tema ayarları tarayıcıda saklanır.</p>
+<button class="danger" onclick="resetAllData()">TÜM VERİLERİ SIFIRLA</button>
+</div>
+</section>
+</main>
+<footer>DARK SYSTEM X 3.1 • LOCAL MODE</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
