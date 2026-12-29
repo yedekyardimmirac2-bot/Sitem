@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Tool</title>
+<style>
+:root{--g:#00ff75;--bg:#020805;--p:#06120a;--line:#17482b;--fs:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#d9ffe5;font-family:system-ui,sans-serif;line-height:1.4;font-size:var(--fs)}
+header{padding:18px;background:#08120c;border-bottom:1px solid var(--line)}
+.logo{font-size:23px;color:var(--g);font-weight:bold}
+.sub{color:#71947b;font-size:11px;margin-top:5px}
+nav:not(.hidden){display:flex;gap:7px;overflow-x:auto;padding:8px 10px;background:#061009}
+.menu{position:sticky;top:0;z-index:5;background:#061009}
+#groupMenu{display:flex;gap:5px;padding:8px 10px 0}
+#groupMenu button{flex:1;padding:9px 2px;font-size:11px}
+button{background:#092012;color:var(--g);border:1px solid #205b35;padding:12px;border-radius:10px;font:inherit;font-weight:600;min-height:44px;cursor:pointer}
+nav button{flex-shrink:0}
+nav button.active,#groupMenu button.active,button.subtab.active{background:#124b27;border-color:var(--g)}
+main{max-width:850px;margin:auto;padding:14px}
+.page{display:none}
+.page.active{display:block}
+.game-panel{display:none;margin-top:12px}
+.game-panel.active{display:block}
+.card{background:var(--p);border:1px solid var(--line);border-radius:20px;box-shadow:0 0 18px rgba(0,255,117,.06);padding:18px;margin-bottom:14px}
+h2,h3{color:var(--g);margin:0 0 10px}
+p{color:#a6c7af;line-height:1.5;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#020903;border:1px solid var(--line);border-radius:12px;padding:16px 8px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--g);margin-bottom:6px}
+.small{font-size:11px;color:#789a80}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;background:#020805;color:#fff;border:1px solid var(--line);border-radius:8px;font:inherit}
+textarea{min-height:95px}
+label{color:#a6c7af;font-size:13px}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.row input,.row select{min-width:0;flex:1}
+#terminalOutput,#aiChatBox{height:210px;overflow:auto;white-space:pre-wrap;background:#000;border:1px solid var(--line);padding:12px;color:var(--g)}
+#aiChatBox{height:240px}
+.item{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.item span{overflow-wrap:anywhere}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#56765e;font-size:12px}
+#qrResult img{width:220px;max-width:100%;display:block;margin:14px auto}
+.danger{background:#240808;color:#ff6b6b;border-color:#782424}
+#mapWrap{background:#010704;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px;touch-action:none}
+#worldSvg{width:100%;height:auto;display:block}
+.province{fill:#0b301a;stroke:var(--g);stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+.province:hover{fill:#176337}
+.geo-label{fill:#d9ffe5;text-anchor:middle;pointer-events:none}
+#gmapFrame{width:100%;height:320px;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#010704}
+.reflex-box{padding:28px 16px;text-align:center;border-radius:12px;border:1px solid var(--line);background:#020903;cursor:pointer;user-select:none}
+.reflex-wait{background:#1d1504;border-color:#7c5a12}
+.reflex-go{background:#09381c;border-color:var(--g)}
+#terminalOutput{font-family:monospace}
+h2{font-size:18px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Super Tool</div>
+<div class="sub">VERSION 3.1 • ULTRA LITE</div>
+</header>
+<div class="menu">
+<input id="pageSearch" list="pageNames" placeholder="Sayfa ara (örn: qr, hava)" style="margin:8px 10px 0;width:calc(100% - 20px)"><datalist id="pageNames"></datalist>
+<div id="groupMenu">
+<button class="active" data-group="home">🏠<br>ANA SAYFA</button>
+<button data-group="personal">👤<br>KİŞİSEL</button>
+<button data-group="tools">🛠️<br>ARAÇLAR</button>
+<button data-group="info">🌍<br>BİLGİ</button>
+<button data-group="fun">🎮<br>OYUN</button>
+</div>
+<nav id="mainMenu" class="hidden">
+<button class="active" data-page="home">ANA SAYFA</button>
+<button data-page="account">HESAP</button>
+<button data-page="terminal">TERMİNAL</button>
+<button data-page="chat">SOHBET</button>
+<button data-page="ai">YZ ASİSTAN</button>
+<button data-page="files">DOSYALAR</button>
+<button data-page="qr">QR</button>
+<button data-page="password">PAROLA</button>
+<button data-page="calc">HESAPLAYICI</button>
+<button data-page="convert">BİRİM</button>
+<button data-page="timer">SAYAÇ</button>
+<button data-page="habits">ALIŞKANLIK</button>
+<button data-page="texttools">METİN</button>
+<button data-page="map">HARİTA</button>
+<button data-page="weather">HAVA DURUMU</button>
+<button data-page="markets">PİYASA</button>
+<button data-page="notifications">BİLDİRİM</button>
+<button data-page="population">NÜFUS</button>
+<button data-page="network">AĞ</button>
+<button data-page="notes">NOTLAR</button>
+<button data-page="vault">KASA</button>
+<button data-page="game">OYUN</button>
+<button data-page="money">HARCAMA</button>
+<button data-page="calendar">TAKVİM</button>
+<button data-page="events">ÖZEL GÜNLER</button>
+<button data-page="fx">ÇEVİRİCİ</button>
+<button data-page="lessons">DERSLER</button>
+<button data-page="health">SU &amp; ADIM</button>
+<button data-page="check">KONTROL</button>
+<button data-page="profile">AYARLAR</button>
+</nav>
+</div>
+<main>
+<section class="page active" id="home">
+<div class="card">
+<h2>Super Tool</h2>
+<p>Gelişmiş yerel sistem paneli. Üst menüden bir bölüm seç.</p>
+<div class="grid">
+<div class="stat"><b>3.1</b><span class="small">Sürüm</span></div>
+<div class="stat"><b>LOCAL</b><span class="small">Mod</span></div>
+<div class="stat"><b id="clock">--:--</b><span class="small">Saat</span></div>
+<div class="stat"><b id="loginStatus">KİLİTLİ</b><span class="small">Hesap</span></div>
+<div class="stat"><b id="homeOpenTasks">0</b><span class="small">Bekleyen Görev</span></div>
+<div class="stat"><b id="homeNoteLines">0</b><span class="small">Not Satırı</span></div>
+</div>
+<div id="favBar" class="row" style="margin-top:12px"></div>
+<div id="lessonSummary" style="margin-top:12px"></div>
+<div id="eventSummary" style="margin-top:12px"></div>
+<div id="daySummary" style="margin-top:12px"></div>
+</div>
+</section>
+<section class="page" id="account">
+<div class="card">
+<h2>YEREL HESAP</h2>
+<div id="registerBox">
+<input id="regName" placeholder="Kullanıcı adı">
+<input id="regPass" type="password" placeholder="En az 6 karakter parola">
+<button onclick="register()">KAYIT OL</button>
+</div>
+<div id="loginBox">
+<h3>Giriş yap</h3>
+<input id="loginName" placeholder="Kullanıcı adı">
+<input id="loginPass" type="password" placeholder="Parola">
+<button onclick="login()">GİRİŞ</button>
+</div>
+<div id="accountInfo" class="hidden">
+<p id="accountName"></p>
+<button onclick="logout()">ÇIKIŞ</button>
+<button onclick="removeAccount()">HESABI SİL</button>
+</div>
+<p id="accountMsg"></p>
+</div>
+</section>
+<section class="page" id="terminal">
+<div class="card">
+<h2>TERMİNAL</h2>
+<div id="terminalOutput">Super Tool
+Terminal hazır.
+help yazarak komutları gör.</div>
+<div class="row">
+<input id="command" placeholder="Komut yaz (örn: calc 15*4, theme blue, note merhaba)...">
+<button onclick="runCommand()">ÇALIŞTIR</button>
+</div>
+</div>
+</section>
+<section class="page" id="chat"><div class="card"><h2>Sohbet Odası</h2>
+<p class="small">Bu oda herkese açık. Kişisel bilgi paylaşma.</p>
+<input id="chatAd" maxlength="20" placeholder="Takma adın">
+<div id="chatKutu" style="height:45vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-bottom:10px"></div>
+<div class="row"><input id="chatMetin" maxlength="500" placeholder="Mesaj yaz"><button id="chatGonder">GÖNDER</button></div>
+<p id="chatDurum" class="small"></p></div></section>
+<section class="page" id="ai">
+<div class="card">
+<h2>YZ ASİSTAN • GELİŞMİŞ MOD</h2>
+<p class="small">Notların, görevlerin, hafıza kaydın ve yerel komutların çevrimdışı çalışır; genel konularda açık olan Türkçe Wikipedia özet araması kullanılır.</p>
+<label><input id="useWikiAI" type="checkbox" checked style="width:auto"> Türkçe Wikipedia özet araması (internet gerekir)</label>
+<div id="aiChatBox">YZ Asistan v2 hazır.
+Örnekler: "notlarımda ara: proje", "hatırla: hedefim python", "hafızam", "görev ekle: test yaz && notlarımı özetle", "satürn nedir"</div>
+<div class="row">
+<input id="aiInput" placeholder="Bir konu, soru veya komut yaz...">
+<button onclick="askLocalAI()">GÖNDER</button>
+<button onclick="clearAIChat()">TEMİZLE</button>
+</div>
+<div class="row" style="margin-top:4px">
+<button onclick="quickAIPrompt('notlarımı özetle')">NOTLARI ÖZETLE</button>
+<button onclick="quickAIPrompt('görevler')">GÖREVLERİ SAY</button>
+<button onclick="quickAIPrompt('hafızam')">HAFIZAM</button>
+<button onclick="quickAIPrompt('nüfus türkiye')">TÜRKİYE NÜFUS</button>
+</div>
+</div>
+</section>
+<section class="page" id="files">
+<div class="card">
+<h2>DOSYA YÖNETİCİSİ</h2>
+<input type="file" id="fileInput" multiple>
+<div id="fileList"></div>
+</div>
+</section>
+<section class="page" id="qr">
+<div class="card">
+<h2>QR OLUŞTURUCU</h2>
+<textarea id="qrText" placeholder="Metin veya bağlantı gir..."></textarea>
+<button onclick="makeQR()">QR OLUŞTUR</button>
+<div id="qrResult"></div>
+<p class="small">QR oluşturmak için internet bağlantısı gerekir.</p>
+</div>
+</section>
+<section class="page" id="password">
+<div class="card">
+<h2>PAROLA ÜRETİCİ</h2>
+<label>Parola uzunluğu</label>
+<input id="passLength" type="number" value="20" min="8" max="64">
+<label><input id="useNumbers" type="checkbox" checked style="width:auto"> Sayılar</label>
+<label><input id="useSymbols" type="checkbox" checked style="width:auto"> Semboller</label>
+<button onclick="generatePassword()">PAROLA ÜRET</button>
+<input id="generatedPass" readonly placeholder="Üretilen parola">
+<button onclick="copyPassword()">KOPYALA</button>
+<p id="passMsg"></p>
+<div class="stat"><b id="passStrength">-</b><span class="small">Parola Güç Göstergesi</span></div>
+</div>
+</section>
+<section class="page" id="calc">
+<div class="card">
+<h2>HESAPLAYICI</h2>
+<input id="calcExpr" placeholder="Örn: (12 + 8) * 3 / 2">
+<div class="row">
+<button onclick="calculateExpr()">HESAPLA</button>
+<button onclick="clearCalc()">TEMİZLE</button>
+</div>
+<div class="stat" style="margin-top:12px"><b id="calcResult">0</b><span class="small">Sonuç</span></div>
+</div>
+</section>
+<section class="page" id="convert">
+<div class="card">
+<h2>BİRİM DÖNÜŞTÜRÜCÜ</h2>
+<p class="small">Tamamen çevrimdışı çalışan uzunluk, sıcaklık, ağırlık ve veri boyutu dönüştürücü.</p>
+<label>Kategori</label>
+<select id="unitCategory" onchange="populateUnitOptions()">
+<option value="length">Uzunluk</option>
+<option value="temp">Sıcaklık</option>
+<option value="weight">Ağırlık</option>
+<option value="data">Veri Boyutu</option>
+</select>
+<input id="unitValue" type="number" step="any" value="1" oninput="convertUnits()">
+<div class="row">
+<select id="unitFrom" onchange="convertUnits()"></select>
+<select id="unitTo" onchange="convertUnits()"></select>
+</div>
+<div class="stat" style="margin-top:12px"><b id="unitResult">-</b><span class="small" id="unitFormula">Dönüştürülen değer</span></div>
+</div>
+</section>
+<section class="page" id="timer">
+<div class="card">
+<h2>KRONOMETRE</h2>
+<div class="stat"><b id="swDisplay">00:00.0</b><span class="small">Kronometre Süresi</span></div>
+<div class="row" style="margin-top:10px">
+<button onclick="startStopwatch()">BAŞLAT</button>
+<button onclick="stopStopwatch()">DURDUR</button>
+<button onclick="resetStopwatch()">SIFIRLA</button>
+</div>
+</div>
+<div class="card">
+<h2>GERİ SAYIM ZAMANLAYICISI</h2>
+<input id="cdSeconds" type="number" min="1" max="86400" value="60" placeholder="Saniye (ör: 60)">
+<div class="stat"><b id="cdDisplay">01:00</b><span class="small">Kalan Süre</span></div>
+<div class="row" style="margin-top:10px">
+<button onclick="startCountdown()">BAŞLAT</button>
+<button onclick="stopCountdown()">DURDUR</button>
+<button onclick="resetCountdown()">SIFIRLA</button>
+</div>
+</div>
+<div class="card">
+<h2>POMODORO ODAK SAYACI</h2>
+<p class="small">25 dk odak ve 5 dk mola döngüsü. Tamamlandığında sistem bildirimi gönderir.</p>
+<div class="stat"><b id="pomoDisplay">25:00</b><span class="small" id="pomoPhaseLabel">Odak Seansı • Tamamlanan: 0</span></div>
+<div class="row" style="margin-top:10px">
+<button onclick="startPomodoro()">BAŞLAT</button>
+<button onclick="pausePomodoro()">DURAKLAT</button>
+<button onclick="resetPomodoro()">SIFIRLA</button>
+<button onclick="switchPomodoroPhase()">MOD DEĞİŞTİR</button>
+</div>
+</div>
+</section>
+<section class="page" id="habits">
+<div class="card">
+<h2>GÜNLÜK ALIŞKANLIK TAKİBİ</h2>
+<p class="small">Her gün tamamladığın alışkanlıkları işaretle; gün değiştiğinde otomatik sıfırlanır.</p>
+<div class="row">
+<input id="habitInput" placeholder="Yeni alışkanlık (örn: 2L su iç, 30 dk oku)...">
+<button onclick="addHabit()">EKLE</button>
+</div>
+<div class="grid" style="margin-top:8px">
+<div class="stat"><b id="habitDoneCount">0 / 0</b><span class="small">Bugün Tamamlanan</span></div>
+<div class="stat"><b id="habitDateLabel">-</b><span class="small">Aktif Gün</span></div>
+</div>
+<div id="habitList" style="margin-top:10px"></div>
+</div>
+</section>
+<section class="page" id="texttools">
+<div class="card">
+<h2>METİN ARAÇLARI</h2>
+<textarea id="toolText" placeholder="Analiz veya dönüştürmek için metin yaz..." oninput="updateTextStats()"></textarea>
+<div class="grid">
+<div class="stat"><b id="statChars">0</b><span class="small">Karakter</span></div>
+<div class="stat"><b id="statWords">0</b><span class="small">Kelime</span></div>
+<div class="stat"><b id="statLines">0</b><span class="small">Satır</span></div>
+<div class="stat"><b id="statNoSpace">0</b><span class="small">Boşluksuz</span></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button onclick="transformToolText('upper')">BÜYÜK HARF</button>
+<button onclick="transformToolText('lower')">KÜÇÜK HARF</button>
+<button onclick="transformToolText('trimLines')">SATIRLARI KIRP</button>
+<button onclick="clearToolText()">TEMİZLE</button>
+</div>
+</div>
+</section>
+<section class="page" id="map">
+<div class="card">
+<h2>TÜRKİYE HARİTASI</h2>
+<p class="small">Bir ile tıkla; sürükle veya tekerlekle yakınlaştır. Google Haritalar için internet gerekir.</p>
+<div class="row">
+<button onclick="mapZoom(1.35)">YAKINLAŞTIR (+)</button>
+<button onclick="mapZoom(0.74)">UZAKLAŞTIR (-)</button>
+<button onclick="mapReset()">SIFIRLA</button>
+</div>
+<div id="mapWrap">
+<svg id="worldSvg" viewBox="0 0 800 400">
+<g id="mapLayer"></g>
+</svg>
+</div>
+<div class="stat" style="margin-top:12px">
+<b id="mapInfoTitle">Bir il seç</b>
+<span class="small" id="mapInfoDetail">Harita üzerindeki noktalara tıklayarak bilgileri görüntüle.</span>
+</div>
+<div class="row" style="margin-top:10px">
+<select id="distCityA" onchange="calcMapDistance()"></select>
+<select id="distCityB" onchange="calcMapDistance()"></select>
+</div>
+<div class="stat"><b id="mapDistResult">-</b><span class="small">İki Şehir Arası Kuş Uçuşu Mesafe</span></div>
+<div class="row" style="margin-top:10px">
+<button onclick="openSelectedInGoogleMaps()">GOOGLE HARİTALAR'DA AÇ</button>
+<button onclick="openRouteInGoogleMaps()">ROTA AÇ</button>
+<button onclick="toggleGoogleEmbed()">GÖMÜLÜ HARİTA</button>
+</div>
+<iframe id="gmapFrame" class="hidden" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Haritalar"></iframe>
+</div>
+</section>
+<section class="page" id="weather">
+<div class="card">
+<h2>HAVA DURUMU</h2>
+<p class="small">Şehir veya ilçe yazarak canlı hava durumu verilerini getir (Open-Meteo servisi kullanır, API anahtarı gerektirmez).</p>
+<div class="row">
+<input id="weatherCityInput" placeholder="Şehir ara (örn: İstanbul, Ankara, Tokyo)...">
+<button onclick="searchWeather()">SORGULA</button>
+<button onclick="useMyLocationWeather()">KONUMUM</button>
+</div>
+<div class="row" style="margin-top:4px">
+<button onclick="searchWeather('İstanbul')">İstanbul</button>
+<button onclick="searchWeather('Ankara')">Ankara</button>
+<button onclick="searchWeather('İzmir')">İzmir</button>
+<button onclick="searchWeather('Antalya')">Antalya</button>
+</div>
+<p id="weatherStatus" class="small" style="margin-top:10px">Hazır.</p>
+<div class="grid" style="margin-top:10px">
+<div class="stat"><b id="wTemp">--°C</b><span class="small" id="wDesc">Durum</span></div>
+<div class="stat"><b id="wFeels">--°C</b><span class="small">Hissedilen</span></div>
+<div class="stat"><b id="wHumidity">--%</b><span class="small">Nem</span></div>
+<div class="stat"><b id="wWind">-- km/s</b><span class="small">Rüzgâr</span></div>
+</div>
+</div>
+<div class="card">
+<h3>NAMAZ VAKİTLERİ</h3>
+<button id="prayerBtn">SEÇİLİ ŞEHİR İÇİN GETİR</button>
+<p id="prayerOut" class="small">Üstte yazan şehir kullanılır.</p>
+</div>
+<div class="card">
+<h3>GÜNLÜK TAHMİN</h3>
+<div id="weatherForecast"><p class="small">Henüz tahmin yüklenmedi.</p></div>
+</div>
+</section>
+<section class="page" id="money"><div class="card">
+<h2>HARCAMA TAKİBİ</h2>
+<input id="moneyDesc" placeholder="Açıklama"><input id="moneyAmt" type="number" min="0" step="0.01" placeholder="Tutar (₺)">
+<select id="moneyType"><option value="-1">Gider</option><option value="1">Gelir</option></select>
+<select id="moneyCat"><option>Yemek</option><option>Ulaşım</option><option>Fatura</option><option>Eğlence</option><option>Diğer</option></select>
+<button id="moneyAdd">EKLE</button>
+<label>Ay</label><input id="moneyMonth" type="month">
+<div class="stat"><b id="moneyTotal">0</b><span class="small" id="moneyDetail"></span></div>
+<label>Aylık gider bütçesi (₺)</label><input id="budget" type="number" min="0">
+<p id="budgetMsg"></p>
+<div id="moneyChart"></div>
+<div id="moneyList"></div>
+</div></section>
+<section class="page" id="markets">
+<div class="card">
+<h2>PİYASA &amp; CANLI GRAFİK</h2>
+<p class="small">Dolar (USD/TRY), Euro (EUR/TRY) ve Altın için canlı TradingView grafiği. İnternet bağlantısı gerekir.</p>
+<div class="row" style="margin-bottom:10px">
+<button onclick="setMarketSymbol('FX:USDTRY','Dolar / TL (USD/TRY)')">DOLAR (USD/TRY)</button>
+<button onclick="setMarketSymbol('FX:EURTRY','Euro / TL (EUR/TRY)')">EURO (EUR/TRY)</button>
+<button onclick="setMarketSymbol('FX_IDC:XAUTRYG','Gram Altın (TL)')">GRAM ALTIN (TL)</button>
+<button onclick="setMarketSymbol('OANDA:XAUUSD','Ons Altın ($)')">ONS ALTIN ($)</button>
+</div>
+<div class="stat" style="margin-bottom:10px">
+<b id="marketActiveTitle">Dolar / TL (USD/TRY)</b>
+<span class="small">Aktif Grafik</span>
+</div>
+<iframe id="tvChartFrame" style="width:100%;height:380px;border:1px solid var(--line);border-radius:12px;background:#010704" loading="lazy" title="Canlı Piyasa Grafiği"></iframe>
+</div>
+<div class="card">
+<h3>GÜNLÜK KURLAR (USD / EUR)</h3>
+<p class="small"><a href="https://www.exchangerate-api.com" style="color:var(--g)">ExchangeRate-API</a> veya Frankfurter günlük kurları (anlık serbest piyasa verisi için yukarıdaki canlı grafiği kullan).</p>
+<div class="grid">
+<div class="stat"><b id="rateUsdTry">--</b><span class="small">1 USD / TRY</span></div>
+<div class="stat"><b id="rateEurTry">--</b><span class="small">1 EUR / TRY</span></div>
+</div>
+<div class="row" style="margin-top:10px">
+<button onclick="loadExchangeRates()">KURLARI YENİLE</button>
+</div>
+<p id="marketStatus" class="small" style="margin-top:8px">Hazır.</p>
+</div>
+</section>
+<section class="page" id="notifications">
+<div class="card">
+<h2>SİSTEM BİLDİRİMLERİ</h2>
+<p class="small">Bildirimler yalnızca sistem olayları (geri sayım bitişi, yeni görev vb.) gerçekleştiğinde otomatik düşer.</p>
+<div class="row">
+<button onclick="requestSystemNotificationPermission()">TARAYICI İZNİ İSTE</button>
+<button onclick="clearNotifications()">GEÇMİŞİ TEMİZLE</button>
+</div>
+<p id="notifPermStatus" class="small" style="margin-top:8px">İzin durumu kontrol ediliyor...</p>
+</div>
+<div class="card">
+<h3>GELEN SİSTEM BİLDİRİMLERİ</h3>
+<div id="notifList"><p class="small">Henüz sistem bildirimi yok.</p></div>
+</div>
+</section>
+<section class="page" id="population">
+<div class="card">
+<h2>NÜFUS SİMÜLASYONU</h2>
+<p class="small">Tahmini yıllık net artış hızına göre çalışan canlı simülasyon (resmi anlık sayım değildir).</p>
+<div class="row">
+<input id="popSearch" placeholder="Kıta veya ülke ara..." oninput="renderPop()">
+<select id="popType" onchange="renderPop()" style="max-width:150px">
+<option value="all">Tümü</option>
+<option value="continent">Kıtalar</option>
+<option value="country">Ülkeler</option>
+</select>
+<select id="popSort" onchange="renderPop()" style="max-width:165px">
+<option value="default">Varsayılan Sıra</option>
+<option value="pop_desc">Nüfusa Göre</option>
+<option value="rate_desc">Artış Hızına Göre</option>
+</select>
+<select id="popTarget" onchange="updateSimTarget()" style="max-width:185px">
+<option value="selected">Listelenen Toplam</option>
+</select>
+</div>
+<div class="grid" style="margin-bottom:12px">
+<div class="stat"><b id="popLive">-</b><span class="small" id="popLiveLabel">Canlı Simülasyon</span></div>
+<div class="stat"><b id="popRate">+0.00/sn</b><span class="small">Tahmini Net Artış</span></div>
+</div>
+<p id="popSource" class="small">Veri yükleniyor...</p>
+<div id="popList"></div>
+</div>
+</section>
+<section class="page" id="network">
+<div class="card">
+<h2>AĞ BİLGİLERİ</h2>
+<div class="stat"><b id="connection">Bilinmiyor</b><span class="small">Bağlantı türü</span></div>
+<div class="stat"><b id="onlineState">-</b><span class="small">İnternet durumu</span></div>
+<div class="stat"><b id="publicIP">Sorgulanmadı</b><span class="small">Genel IP</span></div>
+<div class="stat"><b id="envMeta">-</b><span class="small">Ekran ve Dil</span></div>
+<button onclick="networkInfo()">YENİLE</button>
+<button onclick="getIP()">IP SORGULA</button>
+</div>
+</section>
+<section class="page" id="notes">
+<div class="card">
+<h2>NOT DEFTERİ</h2>
+<textarea id="notesText" placeholder="Notlarını yaz..." oninput="updateHomeSummary()"></textarea>
+<button onclick="saveNotes()">KAYDET</button>
+<button onclick="clearNotes()">TEMİZLE</button>
+<p id="notesMsg"></p>
+</div>
+<div class="card">
+<h2>GÖREV LİSTESİ</h2>
+<input id="taskInput" placeholder="Yeni görev">
+<label>Son gün (isteğe bağlı)</label><input id="taskDue" type="date">
+<div class="row">
+<button onclick="addTask()">GÖREV EKLE</button>
+<select id="taskFilter" onchange="renderTasks()" style="max-width:180px">
+<option value="all">Tümü</option>
+<option value="open">Bekleyen</option>
+<option value="done">Tamamlanan</option>
+</select>
+</div>
+<div id="taskList"></div>
+</div>
+<div class="card">
+<h2>BAŞLIKLI NOTLAR</h2>
+<input id="cardTitle" placeholder="Başlık"><input id="cardCat" placeholder="Kategori"><textarea id="cardBody" placeholder="Not"></textarea>
+<button id="cardAdd">NOT EKLE</button>
+<input id="cardSearch" placeholder="Notlarda ara"><div id="cardList"></div>
+</div>
+<div class="card">
+<h2>TAM YEDEKLEME</h2>
+<p class="small">Notlar, görevler, alışkanlıklar, YZ hafızası, bildirimler, şifreli kasa ve ayarlar yedeklenir. Yerel hesap dahil değildir.</p>
+<div class="row">
+<button onclick="exportNotesJSON()">JSON İNDİR</button>
+<button onclick="triggerImportJSON()">JSON YÜKLE</button>
+</div>
+<input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden">
+<p id="backupMsg"></p>
+</div>
+</section>
+<section class="page" id="vault">
+<div class="card">
+<h2>ŞİFRELİ KASA</h2>
+<textarea id="vaultNote" placeholder="Gizli not..."></textarea>
+<input id="vaultPassword" type="password" placeholder="Kasa parolası">
+<button onclick="saveVault()">ŞİFRELE VE KAYDET</button>
+<button onclick="openVault()">KASAYI AÇ</button>
+<button onclick="deleteVault()">KASAYI SİL</button>
+<p id="vaultMsg"></p>
+</div>
+</section>
+<section class="page" id="game">
+<div class="card">
+<h2>OYUN MERKEZİ</h2>
+<p class="small">Oynamak istediğin oyunu seç:</p>
+<div class="row">
+<button class="subtab active" data-game="guessGame" onclick="switchGame('guessGame')">SAYI TAHMİN</button>
+<button class="subtab" data-game="reflexGame" onclick="switchGame('reflexGame')">REFLEKS TESTİ</button>
+<button class="subtab" data-game="rpsGame" onclick="switchGame('rpsGame')">TAŞ • KAĞIT • MAKAS</button>
+<button class="subtab" data-game="xoxGame" onclick="switchGame('xoxGame')">XOX</button>
+<button class="subtab" data-game="memoryGame" onclick="switchGame('memoryGame')">HAFIZA</button>
+<button class="subtab" data-game="snakeGame" onclick="switchGame('snakeGame')">YILAN</button>
+</div>
+</div>
+<div id="guessGame" class="game-panel active">
+<div class="card">
+<h3>SAYI TAHMİN OYUNU</h3>
+<p>1 ile 100 arasında bir sayı tuttum.</p>
+<input id="guess" type="number" placeholder="Tahminin">
+<button onclick="guessNumber()">TAHMİN ET</button>
+<button onclick="newGame()">YENİ OYUN</button>
+<p id="gameMsg">Oyun hazır.</p>
+</div>
+</div>
+<div id="reflexGame" class="game-panel">
+<div class="card">
+<h3>HIZLI REFLEKS TESTİ</h3>
+<p class="small">Kutuya tıkla, bekle ve YEŞİL olduğunda hemen tekrar tıkla!</p>
+<div id="reflexBox" class="reflex-box" onclick="handleReflexClick()">
+<b id="reflexTitle">BAŞLAMAK İÇİN TIKLA</b>
+<div class="small" id="reflexSub" style="margin-top:6px">Erken basarsan sayılmaz.</div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><b id="reflexLast">-</b><span class="small">Son Süre</span></div>
+<div class="stat"><b id="reflexBest">-</b><span class="small">En İyi Süre</span></div>
+</div>
+</div>
+</div>
+<div id="rpsGame" class="game-panel"><div class="card"><h3>TAŞ • KAĞIT • MAKAS</h3>
+<p class="small">5'e ilk ulaşan maçı kazanır.</p>
+<select id="rpsLevel"><option value="easy">Kolay: rastgele</option><option value="hard">Zor: alışkanlığını öğrenir</option></select>
+<div class="stat" style="font-size:40px" id="rpsArena">✊ ✊</div>
+<div class="row" style="margin-top:10px"><button onclick="playRPS('rock')">✊ TAŞ</button><button onclick="playRPS('paper')">✋ KAĞIT</button><button onclick="playRPS('scissors')">✌️ MAKAS</button><button onclick="resetRPS()">YENİ MAÇ</button></div>
+<p id="rpsMsg" style="margin-top:12px">Bir seçim yap.</p>
+<div class="grid"><div class="stat"><b id="rpsWin">0</b><span class="small">Sen</span></div><div class="stat"><b id="rpsLose">0</b><span class="small">Sistem</span></div></div>
+<p class="small" id="rpsStats"></p><p class="small" id="rpsHistory"></p>
+</div></div>
+<div id="xoxGame" class="game-panel"><div class="card"><h3>XOX</h3>
+<p id="xoxMsg">Sen X’sin.</p><div id="xoxBoard" style="display:grid;gap:6px;max-width:320px;margin:0 auto 10px;grid-template-columns:repeat(3,1fr)"></div><button id="xoxNew">YENİ OYUN</button>
+</div></div>
+<div id="memoryGame" class="game-panel"><div class="card"><h3>HAFIZA KARTLARI</h3>
+<p id="memoryMsg">Eşleri bul.</p><div id="memoryBoard" style="display:grid;gap:6px;max-width:320px;margin:0 auto 10px;grid-template-columns:repeat(4,1fr)"></div><button id="memoryNew">YENİ OYUN</button>
+</div></div>
+<div id="snakeGame" class="game-panel"><div class="card"><h3>YILAN</h3>
+<p id="snakeMsg">Başlat’a bas.</p><canvas id="snakeCanvas" width="300" height="300" style="display:block;width:100%;max-width:300px;margin:0 auto 10px;background:#000;border:1px solid var(--line)"></canvas><div style="display:grid;gap:6px;max-width:320px;margin:0 auto 10px;grid-template-columns:repeat(3,1fr)"><span></span><button data-dir="0,-1">▲</button><span></span><button data-dir="-1,0">◀</button><button id="snakeStart">BAŞLAT</button><button data-dir="1,0">▶</button><span></span><button data-dir="0,1">▼</button><span></span></div>
+</div></div>
+</section>
+<section class="page" id="profile">
+<div class="card">
+<h2>TEMA</h2>
+<select id="theme" onchange="changeTheme()">
+<option value="#00ff75">Matrix yeşili</option>
+<option value="#00d9ff">Siber mavi</option>
+<option value="#c77dff">Mor</option>
+<option value="#ffbd39">Altın</option>
+</select>
+<label>Yazı boyutu</label>
+<select id="fontSize" onchange="changeFontSize()">
+<option value="13px">Küçük</option>
+<option value="14px" selected>Normal</option>
+<option value="16px">Büyük</option>
+</select>
+</div>
+<div class="card">
+<h2>PIN KİLİDİ</h2><input id="pinNew" type="password" inputmode="numeric" placeholder="Yeni PIN (en az 4 rakam)"><button id="pinSave">PIN KOY</button> <button id="pinRemove">PIN KALDIR</button>
+<p class="small">Notlar, Harcama ve Takvim sayfalarını gizler; verileri şifrelemez.</p>
+</div>
+<div class="card">
+<h2>FAVORİLER</h2><select id="favPick"></select><button id="favToggle">EKLE / ÇIKAR</button><p id="favMsg" class="small"></p>
+</div>
+<div class="card">
+<h2>SAYFA GİZLE</h2><select id="hidePick"></select><button id="hideToggle">GİZLE / GÖSTER</button><p id="hideMsg" class="small"></p>
+</div>
+<div class="card">
+<h2>VERİ YÖNETİMİ</h2>
+<p>Notlar, görevler, kasa ve tema ayarları tarayıcıda saklanır.</p>
+<button class="danger" onclick="resetAllData()">TÜM VERİLERİ SIFIRLA</button>
+</div>
+</section>
+<section class="page" id="calendar"><div class="card"><h2>TAKVİM</h2>
+<input id="calMonth" type="month"><div id="calList"></div>
+</div></section>
+<section class="page" id="events"><div class="card"><h2>ÖZEL GÜNLER</h2>
+<input id="eventName" placeholder="Örn: Sınav"><input id="eventDate" type="date"><button id="eventAdd">EKLE</button><div id="eventList"></div>
+</div></section>
+<section class="page" id="fx"><div class="card"><h2>DÖVİZ ÇEVİRİCİ</h2>
+<input id="fxAmount" type="number" value="100"><div class="row"><select id="fxFrom"><option>TRY</option><option selected>USD</option><option>EUR</option></select><select id="fxTo"><option selected>TRY</option><option>USD</option><option>EUR</option></select></div><div class="stat"><b id="fxResult">--</b><span class="small">Günlük kurla</span></div>
+</div></section>
+<section class="page" id="lessons"><div class="card"><h2>DERS PROGRAMI</h2>
+<select id="lessonDay"><option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option><option value="4">Perşembe</option><option value="5">Cuma</option><option value="6">Cumartesi</option><option value="0">Pazar</option></select><input id="lessonTime" type="time"><input id="lessonName" placeholder="Ders"><button id="lessonAdd">EKLE</button><div id="lessonList"></div>
+</div></section>
+<section class="page" id="health"><div class="card"><h2>SU VE ADIM</h2>
+<div class="grid"><div class="stat"><b id="water">0</b><span class="small">Bardak su</span></div><div class="stat"><b id="steps">0</b><span class="small">Adım</span></div></div><div class="row" style="margin-top:10px"><button id="waterPlus">+1 BARDAK</button><button id="waterMinus">-1 BARDAK</button></div><input id="stepInput" type="number" min="0" placeholder="Bugünkü adım (elle gir)"><button id="stepSave">ADIMI KAYDET</button><div id="healthList"></div>
+</div></section>
+<section class="page" id="check"><div class="card"><h2>KONTROL TURU</h2>
+<p class="small">İnternet servislerini tek tek dener.</p><button id="checkBtn">TEST ET</button><div id="checkList"></div>
+</div></section>
+</main>
+<footer>Super Tool </footer>
+<div id="lock" class="hidden" style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:60px 20px;text-align:center"><h2>KİLİTLİ</h2><input id="pinInput" type="password" inputmode="numeric" placeholder="PIN"><button id="pinOk">AÇ</button> <button id="pinCancel">VAZGEÇ</button><p id="pinMsg"></p></div>
+<script>
+if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+if(window.AbortSignal&&!AbortSignal.timeout)AbortSignal.timeout=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+const $=id=>document.getElementById(id);
+function load(key,fallback){
+try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}
+}
+const menuGroups={
+home:['home'],
+personal:['habits','notes','files','vault','account','money','calendar','events','lessons','health','profile'],
+tools:['chat','ai','terminal','calc','convert','timer','password','qr','texttools'],
+info:['weather','markets','map','population','fx','network','check','notifications'],
+fun:['game']
+};
+function showMenu(id){
+const group=Object.keys(menuGroups).find(g=>menuGroups[g].includes(id));
+document.querySelectorAll('#groupMenu button').forEach(b=>b.classList.toggle('active',b.dataset.group===group));
+document.querySelectorAll('#mainMenu button').forEach(b=>b.classList.toggle('hidden',!menuGroups[group].includes(b.dataset.page)||load('dsx_hidden',[]).some(x=>x.id===b.dataset.page)));
+$('mainMenu').classList.toggle('hidden',menuGroups[group].length<2);
+}
+document.querySelectorAll('#groupMenu button').forEach(b=>b.onclick=()=>show(menuGroups[b.dataset.group][0]));
+let unlocked=false,pendingPage='';
+const lockedPages=['notes','money','calendar'];
+function show(id){
+if(!lockedPages.includes(id))unlocked=false;
+else if(localStorage.getItem('dsx_pin')&&!unlocked){
+pendingPage=id;$('pinInput').value=$('pinMsg').textContent='';
+$('lock').classList.remove('hidden');return;
+}
+showMenu(id);
+if(id!=='markets')$('tvChartFrame').removeAttribute('src');
+if(id!=='map'){$('gmapFrame').classList.add('hidden');$('gmapFrame').removeAttribute('src')}
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('#mainMenu button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+$(id).classList.add('active');
+updateHomeSummary();
+if(id==='weather')autoLoadWeather();
+if(id==='markets')initMarkets();
+if(id==='notifications')renderNotifications();
+if(id==='habits')renderHabits();
+if(id==='calendar')renderCalendar();
+if(id==='map')loadTurkey().catch(()=>{$('mapInfoDetail').textContent='Harita yüklenemedi. İnternetini kontrol edip sayfayı tekrar aç.'});
+if(id==='map'||id==='population')loadPopulation();
+}
+document.querySelectorAll('#mainMenu button').forEach(b=>b.onclick=()=>show(b.dataset.page));
+function updateHomeSummary(){
+const notesVal=($('notesText').value ?? localStorage.getItem('dsx_notes') ?? '').trim();
+const lineCount=notesVal?notesVal.split('\n').length:0;
+const openCount=Array.isArray(tasks)?tasks.filter(t=>!t.done).length:0;
+$('homeNoteLines').textContent=String(lineCount);
+$('homeOpenTasks').textContent=String(openCount);
+}
+function quickCleanHome(){
+['vaultNote','vaultPassword','generatedPass','aiInput','command','habitInput'].forEach(id=>{$(id).value=''});
+show('home');
+}
+function updateClock(){
+$('clock').textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+}
+updateClock();setInterval(updateClock,30000);
+async function hashPassword(p){
+const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function register(){
+const n=$('regName').value.trim(),p=$('regPass').value;
+if(n.length<3||p.length<6){$('accountMsg').textContent='Kullanıcı adı en az 3, parola en az 6 karakter olmalı.';return}
+if(localStorage.getItem('dsx_account')){$('accountMsg').textContent='Zaten hesap var.';return}
+try{localStorage.setItem('dsx_account',JSON.stringify({name:n,hash:await hashPassword(p)}));$('accountMsg').textContent='Hesap oluşturuldu.';$('loginName').value=n}catch(e){$('accountMsg').textContent='Kayıt yapılamadı.'}
+}
+async function login(){
+const a=load('dsx_account',null);
+if(!a){$('accountMsg').textContent='Önce hesap oluştur.';return}
+if($('loginName').value.trim()===a.name&&await hashPassword($('loginPass').value)===a.hash){sessionStorage.setItem('dsx_logged',a.name);updateAccount()}else $('accountMsg').textContent='Bilgiler yanlış.'
+}
+function logout(){sessionStorage.removeItem('dsx_logged');updateAccount()}
+function updateAccount(){
+const n=sessionStorage.getItem('dsx_logged');
+$('loginStatus').textContent=n?'AÇIK':'KİLİTLİ';
+$('accountInfo').classList.toggle('hidden',!n);
+$('registerBox').classList.toggle('hidden',!!n);
+$('loginBox').classList.toggle('hidden',!!n);
+$('accountName').textContent=n?'Kullanıcı: '+n:'';
+}
+function removeAccount(){if(confirm('Hesap silinsin mi?')){localStorage.removeItem('dsx_account');logout()}}
+updateAccount();
+function evalMath(raw){
+const expr=String(raw||'').replace(/,/g,'.').trim();
+if(!expr||!/^[0-9+\-*/().%\s]+$/.test(expr))return null;
+try{
+const val=Function('"use strict";return ('+expr+')')();
+return Number.isFinite(val)?val:null;
+}catch(e){return null}
+}
+const themePresets={green:'#00ff75',blue:'#00d9ff',purple:'#c77dff',gold:'#ffbd39'};
+function applyThemeValue(hex){
+document.documentElement.style.setProperty('--g',hex);
+$('theme').value=hex;
+localStorage.setItem('dsx_theme',hex);
+}
+let history=[];
+function output(t){const o=$('terminalOutput');o.textContent=(o.textContent+'\n> '+t).slice(-6000);o.scrollTop=o.scrollHeight}
+function runCommand(){
+const v=$('command').value.trim();if(!v)return;
+history.push(v);output(v);
+const [c,...rest]=v.split(' '),arg=rest.join(' ').trim(),cmd=c.toLowerCase();
+const map={
+help:'Komutlar: help, calc <ifade>, theme <green|blue|purple|gold>, note <metin>, notes, echo <metin>, sysinfo, date, time, whoami, about, clear, hello, random, history, device',
+date:new Date().toLocaleDateString('tr-TR'),
+time:new Date().toLocaleTimeString('tr-TR'),
+whoami:sessionStorage.getItem('dsx_logged')||'GUEST',
+about:'Super Tool',
+hello:'Sistem seni selamlıyor.',
+random:String(Math.floor(Math.random()*10000)),
+history:history.join(' | '),
+device:navigator.userAgent
+};
+if(cmd==='clear')$('terminalOutput').textContent='Terminal temizlendi.';
+else if(cmd==='echo')output(arg);
+else if(cmd==='calc'){
+const res=evalMath(arg);
+output(res!==null?'Sonuç: '+res:'Geçersiz matematik ifadesi.');
+}
+else if(cmd==='theme'){
+const key=arg.toLowerCase();
+if(themePresets[key]){applyThemeValue(themePresets[key]);output('Tema güncellendi: '+key)}
+else if(/^#[0-9a-fA-F]{6}$/.test(arg)){applyThemeValue(arg);output('Tema güncellendi: '+arg)}
+else output('Kullanım: theme <green|blue|purple|gold>');
+}
+else if(cmd==='note'){
+if(!arg){output('Kullanım: note <metin>');}
+else{
+const cur=$('notesText').value;
+const next=cur?cur+'\n'+arg:arg;
+localStorage.setItem('dsx_notes',next);
+$('notesText').value=next;
+$('notesMsg').textContent='Terminalden not eklendi.';
+updateHomeSummary();
+output('Not kaydedildi.');
+}
+}
+else if(cmd==='notes'){
+const cur=localStorage.getItem('dsx_notes')||'';
+output(cur?'Kayıtlı notlar:\n'+cur:'Kayıtlı not yok.');
+}
+else if(cmd==='sysinfo'){
+output(`Sürüm: 3.1 | Çevrimiçi: ${navigator.onLine?'Evet':'Hayır'} | Dil: ${navigator.language} | Saat: ${new Date().toLocaleTimeString('tr-TR')}`);
+}
+else output((Object.hasOwn(map,cmd)&&map[cmd])||'Komut bulunamadı. help yaz.');
+$('command').value='';
+}
+$('command').addEventListener('keydown',e=>{if(e.key==='Enter')runCommand()});
+let aiMemory=load('dsx_ai_memory',[]);
+function saveAIMemory(){
+localStorage.setItem('dsx_ai_memory',JSON.stringify(aiMemory.slice(0,25)));
+}
+function appendAI(sender,text){
+const box=$('aiChatBox');
+box.textContent=(box.textContent+`\n\n[${sender}]: ${text}`).slice(-8000);
+box.scrollTop=box.scrollHeight;
+}
+function cleanWikiQuery(raw){
+return String(raw||'')
+.replace(/(^|[^\p{L}])(nedir|kimdir|nerede|ne zaman|kaç|nasıl|hakkında|bilgi ver|anlat|bul|ara|wikipedia|wiki)(?!\p{L})/giu,'$1')
+.replace(/[?!.,;:]+$/g,'')
+.trim()||String(raw||'').trim();
+}
+async function fetchWikipediaSummary(rawQuery){
+const term=cleanWikiQuery(rawQuery);
+if(!term)return null;
+try{
+const searchUrl=`https://tr.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(term)}&limit=1&namespace=0&format=json&origin=*`;
+const sRes=await fetch(searchUrl);
+if(!sRes.ok)return null;
+const sData=await sRes.json();
+const title=Array.isArray(sData[1])?sData[1][0]:'';
+if(!title)return null;
+const sumUrl=`https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+const pRes=await fetch(sumUrl);
+if(!pRes.ok)return null;
+const pData=await pRes.json();
+const extract=String(pData.extract||'').trim();
+if(!extract)return null;
+const shortText=extract.length>420?extract.slice(0,417)+'...':extract;
+return `Wikipedia (${title}): ${shortText}`;
+}catch(e){
+return null;
+}
+}
+function searchNotesContext(term){
+const clean=String(term||'').trim().toLowerCase();
+const rawNotes=(localStorage.getItem('dsx_notes')||'').trim();
+if(!rawNotes)return 'Not defterinde kayıtlı not yok.';
+const lines=rawNotes.split('\n').map(l=>l.trim()).filter(Boolean);
+if(!clean)return `Toplam ${lines.length} not satırı bulunuyor.`;
+const hits=lines.filter(l=>l.toLowerCase().includes(clean));
+if(!hits.length)return `Notlarda "${term}" ile eşleşen satır bulunamadı.`;
+return `Notlarda "${term}" için ${hits.length} eşleşme:\n- ${hits.slice(0,5).join('\n- ')}`;
+}
+async function resolveSingleAIStep(raw){
+const q=String(raw||'').trim();
+const low=q.toLowerCase();
+if(!q)return 'Bir soru veya komut yaz.';
+const wMatch=q.match(/^(?:hava\s*durumu|hava)\s+(.+)$/i)||q.match(/^(.+?)\s+hava\s*durumu$/i);
+if(wMatch&&wMatch[1].trim().toLowerCase()!=='durumu'){
+const city=wMatch[1].trim();
+const summary=await searchWeather(city);
+return summary||`"${city}" için hava durumu bilgisi alınamadı.`;
+}
+const memAddMatch=q.match(/^(?:hatırla|kaydet|not\s*al)\s*[:\-]?\s*(.+)$/i);
+if(memAddMatch){
+const item=memAddMatch[1].trim();
+if(!item)return 'Hafızaya eklenecek bilgiyi yaz.';
+aiMemory.unshift({text:item,at:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});
+saveAIMemory();
+return `Hafızaya kaydedildi: "${item}" (toplam ${aiMemory.length} kayıt).`;
+}
+if(low==='hafızam'||low==='hafıza'||low.startsWith('hafızayı göster')){
+if(!aiMemory.length)return 'YZ hafızasında kayıtlı bilgi yok. "hatırla: ..." ile ekleyebilirsin.';
+return 'Kayıtlı YZ hafızası:\n'+aiMemory.slice(0,8).map((m,i)=>`${i+1}. [${m.at}] ${m.text}`).join('\n');
+}
+if(low==='hafızayı temizle'||low==='hafızayı sil'){
+aiMemory=[];
+saveAIMemory();
+return 'YZ hafızası temizlendi.';
+}
+const noteSearchMatch=q.match(/^(?:notlarda\s+ara|not\s+ara|notlarımda\s+ara)\s*[:\-]?\s*(.+)$/i);
+if(noteSearchMatch){
+return searchNotesContext(noteSearchMatch[1]);
+}
+const taskMatch=q.match(/^(?:görev ekle|yeni görev)\s*[:\-]?\s*(.+)$/i);
+if(taskMatch){
+const taskText=taskMatch[1].trim();
+if(!taskText)return 'Eklenecek görev metnini yaz (örnek: "görev ekle: yedek al").';
+tasks.push({text:taskText,done:false});
+saveTasks();
+pushSystemNotification('Yeni Görev',taskText);
+return `Görev eklendi: "${taskText}".`;
+}
+if(low.includes('yardım')||low.includes('help')||low==='ne yapabilirsin'){
+return 'Komut zinciri ("&&"), notlarda arama ("notlarda ara: ..."), hafıza ("hatırla: ...", "hafızam"), not özetleme ("notlarımı özetle"), görev ekleme/sayma ("görev ekle: ...", "görevler"), hava durumu ("hava durumu istanbul"), nüfus ("nüfus türkiye"), matematik ve Türkçe Wikipedia özeti destekliyorum.';
+}
+if(/(^|\s)not(lar\S*)?(\s|$)/.test(low)){
+const notes=(localStorage.getItem('dsx_notes')||'').trim();
+if(!notes)return 'Kayıtlı not bulunmuyor.';
+const lines=notes.split('\n').filter(Boolean);
+return `Toplam ${lines.length} satır not var. İlk satır: "${lines[0].slice(0,80)}" | Son satır: "${lines[lines.length-1].slice(0,80)}".`;
+}
+if(low.includes('görev')){
+const done=tasks.filter(t=>t.done).length;
+return `Toplam ${tasks.length} görev var (${done} tamamlandı, ${tasks.length-done} bekliyor).`;
+}
+if(low.includes('nüfus')){
+const match=[...popData].sort((a,b)=>b.name.length-a.name.length).find(x=>q.toLocaleLowerCase('tr-TR').includes(x.name.toLocaleLowerCase('tr-TR')));
+if(match){
+const elapsedSec=(Date.now()-simStart)/1000;
+const cur=Math.max(0,Math.round(match.pop+match.ratePerSec*elapsedSec));
+return `${match.name} (${match.tag}) simüle nüfusu: ~${cur.toLocaleString('tr-TR')} (tahmini artış: ${match.ratePerSec>=0?'+':''}${match.ratePerSec.toFixed(2)}/sn).`;
+}
+return 'Nüfus için ülke veya kıta adı yaz (örnek: "nüfus türkiye" veya "nüfus asya").';
+}
+if(/^(sistem )?(durum|saat|tarih)( kaç| ne)?\??$/.test(low)){
+return `Saat: ${new Date().toLocaleTimeString('tr-TR')} | Tarih: ${new Date().toLocaleDateString('tr-TR')} | Ağ: ${navigator.onLine?'Çevrimiçi':'Çevrimdışı'} | Hafıza: ${aiMemory.length} kayıt.`;
+}
+const mathRes=evalMath(q.replace(/^[a-zA-ZçğıöşüÇĞİÖŞÜ\s:=?]+/,''));
+if(mathRes!==null&&/[0-9]/.test(q)&&/[+\-*/%]/.test(q)){
+return `Hesap sonucu: ${mathRes}`;
+}
+if(low.includes('merhaba')||low.includes('selam')){
+return 'Selam. Gelişmiş YZ asistanı aktif.';
+}
+const wikiEnabled=Boolean($('useWikiAI').checked);
+if(wikiEnabled&&navigator.onLine){
+const wikiReply=await fetchWikipediaSummary(q);
+if(wikiReply)return wikiReply;
+return 'Wikipedia özeti bulunamadı. Yerel komutları veya farklı bir anahtar kelimeyi dene.';
+}
+if(wikiEnabled&&!navigator.onLine){
+return 'İnternet bağlantısı yok. Yerel notlar, görevler, hafıza, nüfus ve matematik komutları çalışır.';
+}
+return 'Wikipedia araması kapalı. Yerel komutları veya üstteki kutucuğu aktif et.';
+}
+async function askLocalAI(){
+const inp=$('aiInput');
+const q=inp.value.trim();
+if(!q)return;
+appendAI('SEN',q);
+inp.value='';
+const steps=q.split(/\s*&&\s*/).map(s=>s.trim()).filter(Boolean);
+if(steps.length>1){
+const results=[];
+for(const step of steps){
+const out=await resolveSingleAIStep(step);
+results.push(`• [${step}] → ${out}`);
+}
+appendAI('YZ',results.join('\n'));
+return;
+}
+const reply=await resolveSingleAIStep(q);
+appendAI('YZ',reply);
+}
+function quickAIPrompt(q){
+$('aiInput').value=q;
+askLocalAI();
+}
+function clearAIChat(){
+$('aiChatBox').textContent='Sohbet temizlendi.';
+}
+$('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')askLocalAI()});
+const unitCatalog={
+length:{
+units:[
+{id:'mm',name:'Milimetre (mm)',factor:0.001},
+{id:'cm',name:'Santimetre (cm)',factor:0.01},
+{id:'m',name:'Metre (m)',factor:1},
+{id:'km',name:'Kilometre (km)',factor:1000}
+]
+},
+temp:{
+units:[
+{id:'c',name:'Santigrat (°C)'},
+{id:'f',name:'Fahrenhayt (°F)'},
+{id:'k',name:'Kelvin (K)'}
+]
+},
+weight:{
+units:[
+{id:'mg',name:'Miligram (mg)',factor:0.001},
+{id:'g',name:'Gram (g)',factor:1},
+{id:'kg',name:'Kilogram (kg)',factor:1000},
+{id:'t',name:'Ton (t)',factor:1000000}
+]
+},
+data:{
+units:[
+{id:'b',name:'Bayt (B)',factor:1},
+{id:'kb',name:'Kilobayt (KB)',factor:1024},
+{id:'mb',name:'Megabayt (MB)',factor:1024*1024},
+{id:'gb',name:'Gigabayt (GB)',factor:1024*1024*1024},
+{id:'tb',name:'Terabayt (TB)',factor:1024*1024*1024*1024}
+]
+}
+};
+function populateUnitOptions(){
+const cat=$('unitCategory').value||'length';
+const info=unitCatalog[cat]||unitCatalog.length;
+const fromSel=$('unitFrom'),toSel=$('unitTo');
+fromSel.replaceChildren();
+toSel.replaceChildren();
+info.units.forEach((u,idx)=>{
+const o1=document.createElement('option');o1.value=u.id;o1.textContent=u.name;
+const o2=document.createElement('option');o2.value=u.id;o2.textContent=u.name;
+if(idx===0)o1.selected=true;
+if(idx===Math.min(1,info.units.length-1))o2.selected=true;
+fromSel.appendChild(o1);
+toSel.appendChild(o2);
+});
+convertUnits();
+}
+function convertTemp(val,from,to){
+let c;
+if(from==='c')c=val;
+else if(from==='f')c=(val-32)*(5/9);
+else if(from==='k')c=val-273.15;
+else return null;
+if(to==='c')return c;
+if(to==='f')return c*(9/5)+32;
+if(to==='k')return c+273.15;
+return null;
+}
+function formatNum(n){
+if(!Number.isFinite(n))return '-';
+return Number(n.toFixed(6)).toLocaleString('tr-TR',{maximumFractionDigits:6});
+}
+function convertUnits(){
+const cat=$('unitCategory').value||'length';
+const val=Number($('unitValue').value);
+const from=$('unitFrom').value;
+const to=$('unitTo').value;
+if(Number.isNaN(val)){$('unitResult').textContent='-';$('unitFormula').textContent='Geçerli bir sayı gir.';return}
+if(cat==='temp'){
+const res=convertTemp(val,from,to);
+$('unitResult').textContent=formatNum(res);
+$('unitFormula').textContent=`${formatNum(val)} (${from.toUpperCase()}) → (${to.toUpperCase()})`;
+return;
+}
+const info=unitCatalog[cat];
+const uFrom=info.units.find(x=>x.id===from);
+const uTo=info.units.find(x=>x.id===to);
+if(!uFrom||!uTo)return;
+const baseVal=val*uFrom.factor;
+const res=baseVal/uTo.factor;
+$('unitResult').textContent=formatNum(res);
+$('unitFormula').textContent=`${formatNum(val)} ${uFrom.id.toUpperCase()} = ${formatNum(res)} ${uTo.id.toUpperCase()}`;
+}
+populateUnitOptions();
+let swRunning=false,swElapsedMs=0,swLastTick=0;
+function formatStopwatch(ms){
+const totalTenths=Math.floor(ms/100);
+const tenths=totalTenths%10;
+const totalSec=Math.floor(totalTenths/10);
+const sec=totalSec%60;
+const min=Math.floor(totalSec/60);
+return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${tenths}`;
+}
+function tickStopwatch(){
+if(!swRunning)return;
+const now=performance.now();
+swElapsedMs+=now-swLastTick;
+swLastTick=now;
+$('swDisplay').textContent=formatStopwatch(swElapsedMs);
+}
+function startStopwatch(){
+if(swRunning)return;
+swRunning=true;
+swLastTick=performance.now();
+}
+function stopStopwatch(){
+if(!swRunning)return;
+tickStopwatch();
+swRunning=false;
+}
+function resetStopwatch(){
+swRunning=false;
+swElapsedMs=0;
+$('swDisplay').textContent='00:00.0';
+}
+setInterval(tickStopwatch,100);
+let cdRemainingSec=60,cdRunning=false,cdEnd=0;
+function formatCountdown(sec){
+const s=Math.max(0,Math.floor(sec));
+const m=Math.floor(s/60);
+const r=s%60;
+return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+}
+function renderCountdown(){
+$('cdDisplay').textContent=formatCountdown(cdRemainingSec);
+}
+function startCountdown(){
+if(cdRunning)return;
+if(cdRemainingSec<=0){
+const inpSec=Math.max(1,Number($('cdSeconds').value)||60);
+cdRemainingSec=inpSec;
+}
+cdRunning=true;
+cdEnd=Date.now()+cdRemainingSec*1000;
+renderCountdown();
+}
+function stopCountdown(){cdRunning=false}
+function resetCountdown(){
+cdRunning=false;
+cdRemainingSec=Math.max(1,Number($('cdSeconds').value)||60);
+renderCountdown();
+}
+$('cdSeconds').addEventListener('change',()=>{
+if(!cdRunning){cdRemainingSec=Math.max(1,Number($('cdSeconds').value)||60);renderCountdown()}
+});
+setInterval(()=>{
+if(!cdRunning)return;
+cdRemainingSec=Math.max(0,Math.ceil((cdEnd-Date.now())/1000));
+renderCountdown();
+if(cdRemainingSec===0){
+cdRunning=false;
+pushSystemNotification('Geri Sayım Bitti','Zamanlayıcı sıfıra ulaştı.');
+}
+},250);
+renderCountdown();
+const POMO_FOCUS_SEC=25*60,POMO_BREAK_SEC=5*60;
+let pomoMode='focus',pomoSec=POMO_FOCUS_SEC,pomoRunning=false,pomoCompleted=0,pomoEnd=0;
+function renderPomodoro(){
+$('pomoDisplay').textContent=formatCountdown(pomoSec);
+if($('pomoPhaseLabel')){
+const modeName=pomoMode==='focus'?'Odak Seansı':'Kısa Mola';
+$('pomoPhaseLabel').textContent=`${modeName} • Tamamlanan: ${pomoCompleted}`;
+}
+}
+function startPomodoro(){
+if(pomoRunning)return;
+if(pomoSec<=0)pomoSec=pomoMode==='focus'?POMO_FOCUS_SEC:POMO_BREAK_SEC;
+pomoRunning=true;
+pomoEnd=Date.now()+pomoSec*1000;
+renderPomodoro();
+}
+function pausePomodoro(){pomoRunning=false}
+function resetPomodoro(){
+pomoRunning=false;
+pomoSec=pomoMode==='focus'?POMO_FOCUS_SEC:POMO_BREAK_SEC;
+renderPomodoro();
+}
+function switchPomodoroPhase(){
+pomoRunning=false;
+pomoMode=pomoMode==='focus'?'break':'focus';
+pomoSec=pomoMode==='focus'?POMO_FOCUS_SEC:POMO_BREAK_SEC;
+renderPomodoro();
+}
+setInterval(()=>{
+if(!pomoRunning)return;
+pomoSec=Math.max(0,Math.ceil((pomoEnd-Date.now())/1000));
+renderPomodoro();
+if(pomoSec===0){
+pomoRunning=false;
+if(pomoMode==='focus'){
+pomoCompleted++;
+pushSystemNotification('Pomodoro Bitti','25 dakikalık odak seansı tamamlandı. 5 dakika mola zamanı.');
+pomoMode='break';
+pomoSec=POMO_BREAK_SEC;
+}else{
+pushSystemNotification('Mola Bitti','5 dakikalık mola sona erdi. Yeni odak seansına geçebilirsin.');
+pomoMode='focus';
+pomoSec=POMO_FOCUS_SEC;
+}
+renderPomodoro();
+}
+},250);
+renderPomodoro();
+let habitState=load('dsx_habits',null)||{
+day:dayKey(0),
+items:[
+{id:'h1',name:'2 litre su iç',done:false},
+{id:'h2',name:'30 dakika okuma / öğrenme',done:false}
+]
+};
+function syncHabitDay(){
+const today=dayKey(0);
+if(habitState.day!==today){
+habitState.day=today;
+habitState.items=habitState.items.map(it=>({...it,done:false}));
+saveHabits(false);
+}
+}
+function saveHabits(rerender=true){
+localStorage.setItem('dsx_habits',JSON.stringify(habitState));
+if(rerender)renderHabits();
+}
+function addHabit(){
+const inp=$('habitInput');
+const name=inp?.value.trim()||'';
+if(!name)return;
+syncHabitDay();
+habitState.items.push({id:'h_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name,done:false});
+inp.value='';
+saveHabits();
+}
+function toggleHabit(idx){
+syncHabitDay();
+const item=habitState.items[idx];
+if(!item)return;
+item.done=!item.done;
+const days=new Set(item.days||[]);
+days[item.done?'add':'delete'](habitState.day);
+item.days=[...days];
+saveHabits();
+}
+function deleteHabit(idx){
+syncHabitDay();
+habitState.items.splice(idx,1);
+saveHabits();
+}
+function dayKey(back){
+const d=new Date();d.setDate(d.getDate()-back);
+return d.toLocaleDateString('sv-SE');
+}
+function streak(it){
+const s=new Set(it.days||[]);
+let i=s.has(dayKey(0))?0:1,n=0;
+while(s.has(dayKey(i++)))n++;
+return n;
+}
+function week(it){return [6,5,4,3,2,1,0].map(i=>(it.days||[]).includes(dayKey(i))?'■':'□').join('')}
+function renderHabits(){
+syncHabitDay();
+const listEl=$('habitList');
+const total=habitState.items.length;
+const doneCount=habitState.items.filter(x=>x.done).length;
+$('habitDoneCount').textContent=`${doneCount} / ${total}`;
+$('habitDateLabel').textContent=habitState.day;
+if(!total){
+listEl.innerHTML='<p class="small">Henüz alışkanlık eklenmedi.</p>';
+return;
+}
+const frag=document.createDocumentFragment();
+habitState.items.forEach((it,idx)=>{
+const row=document.createElement('div');
+row.className='item';
+const left=document.createElement('span');
+left.textContent=(it.done?'✓ ':'○ ')+it.name+` · seri: ${streak(it)} gün · son 7: ${week(it)}`;
+const actions=document.createElement('div');
+actions.className='row';
+actions.style.gap='6px';
+const toggleBtn=document.createElement('button');
+toggleBtn.textContent=it.done?'GERİ AL':'TAMAMLA';
+toggleBtn.onclick=()=>toggleHabit(idx);
+const delBtn=document.createElement('button');
+delBtn.textContent='SİL';
+delBtn.onclick=()=>deleteHabit(idx);
+actions.append(toggleBtn,delBtn);
+row.append(left,actions);
+frag.append(row);
+});
+listEl.replaceChildren(frag);
+}
+$('habitInput').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit()});
+renderHabits();
+function updateTextStats(){
+const txt=$('toolText').value||'';
+const words=txt.trim()?txt.trim().split(/\s+/).length:0;
+const lines=txt.length?txt.split('\n').length:0;
+const noSpace=txt.replace(/\s+/g,'').length;
+$('statChars').textContent=String(txt.length);
+$('statWords').textContent=String(words);
+$('statLines').textContent=String(lines);
+$('statNoSpace').textContent=String(noSpace);
+}
+function transformToolText(mode){
+const el=$('toolText');
+if(mode==='upper')el.value=el.value.toLocaleUpperCase('tr-TR');
+else if(mode==='lower')el.value=el.value.toLocaleLowerCase('tr-TR');
+else if(mode==='trimLines')el.value=el.value.split('\n').map(l=>l.trim()).join('\n');
+updateTextStats();
+}
+function clearToolText(){
+$('toolText').value='';
+updateTextStats();
+}
+updateTextStats();
+$('fileInput').addEventListener('change',e=>{
+const frag=document.createDocumentFragment();
+Array.from(e.target.files).forEach(f=>{
+const d=document.createElement('div');d.className='item';
+const s=document.createElement('span');s.textContent=f.name+' ('+(f.size/1024).toFixed(1)+' KB)';
+const b=document.createElement('button');b.textContent='BİLGİ';b.onclick=()=>alert('Dosya: '+f.name+'\nBoyut: '+f.size+' byte');
+d.append(s,b);frag.append(d);
+});
+$('fileList').replaceChildren(frag);
+});
+function makeQR(){
+const t=$('qrText').value.trim();if(!t)return alert('Metin gir.');
+const img=document.createElement('img');
+img.alt='QR kod';img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(t);
+$('qrResult').replaceChildren(img);
+}
+function updatePasswordStrength(pw){
+if(!pw){$('passStrength').textContent='-';return}
+let score=0;
+if(pw.length>=12)score++;
+if(pw.length>=20)score++;
+if(/[0-9]/.test(pw))score++;
+if(/[^a-zA-Z0-9]/.test(pw))score++;
+const label=score>=4?'Yüksek':score>=2?'Orta':'Temel';
+$('passStrength').textContent=label;
+}
+function generatePassword(){
+const len=Math.max(8,Math.min(64,Number($('passLength').value)||20));
+let chars='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
+if($('useNumbers').checked)chars+='23456789';
+if($('useSymbols').checked)chars+='!@#$%^&*_-+=?';
+const bytes=crypto.getRandomValues(new Uint32Array(len));
+let r='';for(let i=0;i<len;i++)r+=chars[bytes[i]%chars.length];
+$('generatedPass').value=r;$('passMsg').textContent='Parola üretildi.';
+updatePasswordStrength(r);
+}
+async function copyPassword(){
+const p=$('generatedPass').value;if(!p)return;
+try{await navigator.clipboard.writeText(p);$('passMsg').textContent='Kopyalandı.'}catch(e){$('generatedPass').select();$('passMsg').textContent='Seçip kopyalayabilirsin.'}
+}
+function calculateExpr(){
+const raw=$('calcExpr').value.trim();
+if(!raw){$('calcResult').textContent='0';return}
+const val=evalMath(raw);
+$('calcResult').textContent=val!==null?String(val):'Geçersiz ifade';
+}
+function clearCalc(){$('calcExpr').value='';$('calcResult').textContent='0'}
+$('calcExpr').addEventListener('keydown',e=>{if(e.key==='Enter')calculateExpr()});
+const mapCities=[
+{name:'Adana',lat:37.00,lon:35.32,tz:'Europe/Istanbul'},
+{name:'Adıyaman',lat:37.76,lon:38.28,tz:'Europe/Istanbul'},
+{name:'Afyonkarahisar',lat:38.76,lon:30.54,tz:'Europe/Istanbul'},
+{name:'Ağrı',lat:39.72,lon:43.05,tz:'Europe/Istanbul'},
+{name:'Amasya',lat:40.65,lon:35.83,tz:'Europe/Istanbul'},
+{name:'Ankara',lat:39.93,lon:32.86,tz:'Europe/Istanbul'},
+{name:'Antalya',lat:36.90,lon:30.71,tz:'Europe/Istanbul'},
+{name:'Artvin',lat:41.18,lon:41.82,tz:'Europe/Istanbul'},
+{name:'Aydın',lat:37.85,lon:27.84,tz:'Europe/Istanbul'},
+{name:'Aksaray',lat:38.37,lon:34.04,tz:'Europe/Istanbul'},
+{name:'Ardahan',lat:41.11,lon:42.70,tz:'Europe/Istanbul'},
+{name:'Balıkesir',lat:39.65,lon:27.89,tz:'Europe/Istanbul'},
+{name:'Bilecik',lat:40.14,lon:29.98,tz:'Europe/Istanbul'},
+{name:'Bingöl',lat:38.88,lon:40.50,tz:'Europe/Istanbul'},
+{name:'Bitlis',lat:38.40,lon:42.11,tz:'Europe/Istanbul'},
+{name:'Bolu',lat:40.73,lon:31.61,tz:'Europe/Istanbul'},
+{name:'Burdur',lat:37.72,lon:30.29,tz:'Europe/Istanbul'},
+{name:'Bursa',lat:40.19,lon:29.06,tz:'Europe/Istanbul'},
+{name:'Bayburt',lat:40.26,lon:40.23,tz:'Europe/Istanbul'},
+{name:'Batman',lat:37.88,lon:41.13,tz:'Europe/Istanbul'},
+{name:'Bartın',lat:41.64,lon:32.34,tz:'Europe/Istanbul'},
+{name:'Çanakkale',lat:40.15,lon:26.41,tz:'Europe/Istanbul'},
+{name:'Çankırı',lat:40.60,lon:33.61,tz:'Europe/Istanbul'},
+{name:'Çorum',lat:40.55,lon:34.95,tz:'Europe/Istanbul'},
+{name:'Denizli',lat:37.78,lon:29.09,tz:'Europe/Istanbul'},
+{name:'Diyarbakır',lat:37.91,lon:40.24,tz:'Europe/Istanbul'},
+{name:'Düzce',lat:40.84,lon:31.16,tz:'Europe/Istanbul'},
+{name:'Edirne',lat:41.68,lon:26.56,tz:'Europe/Istanbul'},
+{name:'Elazığ',lat:38.68,lon:39.22,tz:'Europe/Istanbul'},
+{name:'Erzincan',lat:39.75,lon:39.49,tz:'Europe/Istanbul'},
+{name:'Erzurum',lat:39.90,lon:41.27,tz:'Europe/Istanbul'},
+{name:'Eskişehir',lat:39.78,lon:30.52,tz:'Europe/Istanbul'},
+{name:'Gaziantep',lat:37.07,lon:37.38,tz:'Europe/Istanbul'},
+{name:'Giresun',lat:40.91,lon:38.39,tz:'Europe/Istanbul'},
+{name:'Gümüşhane',lat:40.46,lon:39.48,tz:'Europe/Istanbul'},
+{name:'Hakkari',lat:37.58,lon:43.74,tz:'Europe/Istanbul'},
+{name:'Hatay',lat:36.20,lon:36.16,tz:'Europe/Istanbul'},
+{name:'Isparta',lat:37.76,lon:30.55,tz:'Europe/Istanbul'},
+{name:'Iğdır',lat:39.92,lon:44.04,tz:'Europe/Istanbul'},
+{name:'İstanbul',lat:41.01,lon:28.98,tz:'Europe/Istanbul'},
+{name:'İzmir',lat:38.42,lon:27.14,tz:'Europe/Istanbul'},
+{name:'Kars',lat:40.60,lon:43.10,tz:'Europe/Istanbul'},
+{name:'Kastamonu',lat:41.39,lon:33.78,tz:'Europe/Istanbul'},
+{name:'Kayseri',lat:38.72,lon:35.49,tz:'Europe/Istanbul'},
+{name:'Kırklareli',lat:41.74,lon:27.23,tz:'Europe/Istanbul'},
+{name:'Kırşehir',lat:39.15,lon:34.16,tz:'Europe/Istanbul'},
+{name:'Kocaeli',lat:40.77,lon:29.94,tz:'Europe/Istanbul'},
+{name:'Konya',lat:37.87,lon:32.48,tz:'Europe/Istanbul'},
+{name:'Kütahya',lat:39.42,lon:29.98,tz:'Europe/Istanbul'},
+{name:'Kahramanmaraş',lat:37.58,lon:36.94,tz:'Europe/Istanbul'},
+{name:'Karaman',lat:37.18,lon:33.22,tz:'Europe/Istanbul'},
+{name:'Kırıkkale',lat:39.85,lon:33.51,tz:'Europe/Istanbul'},
+{name:'Karabük',lat:41.20,lon:32.63,tz:'Europe/Istanbul'},
+{name:'Kilis',lat:36.72,lon:37.12,tz:'Europe/Istanbul'},
+{name:'Mersin',lat:36.81,lon:34.64,tz:'Europe/Istanbul'},
+{name:'Malatya',lat:38.36,lon:38.31,tz:'Europe/Istanbul'},
+{name:'Manisa',lat:38.61,lon:27.43,tz:'Europe/Istanbul'},
+{name:'Mardin',lat:37.31,lon:40.74,tz:'Europe/Istanbul'},
+{name:'Muğla',lat:37.22,lon:28.36,tz:'Europe/Istanbul'},
+{name:'Muş',lat:38.73,lon:41.49,tz:'Europe/Istanbul'},
+{name:'Nevşehir',lat:38.62,lon:34.71,tz:'Europe/Istanbul'},
+{name:'Niğde',lat:37.97,lon:34.68,tz:'Europe/Istanbul'},
+{name:'Ordu',lat:40.98,lon:37.88,tz:'Europe/Istanbul'},
+{name:'Osmaniye',lat:37.07,lon:36.25,tz:'Europe/Istanbul'},
+{name:'Rize',lat:41.02,lon:40.52,tz:'Europe/Istanbul'},
+{name:'Sakarya',lat:40.78,lon:30.40,tz:'Europe/Istanbul'},
+{name:'Samsun',lat:41.29,lon:36.33,tz:'Europe/Istanbul'},
+{name:'Siirt',lat:37.93,lon:41.94,tz:'Europe/Istanbul'},
+{name:'Sinop',lat:42.03,lon:35.15,tz:'Europe/Istanbul'},
+{name:'Sivas',lat:39.75,lon:37.02,tz:'Europe/Istanbul'},
+{name:'Şanlıurfa',lat:37.16,lon:38.80,tz:'Europe/Istanbul'},
+{name:'Şırnak',lat:37.52,lon:42.46,tz:'Europe/Istanbul'},
+{name:'Tekirdağ',lat:40.98,lon:27.51,tz:'Europe/Istanbul'},
+{name:'Tokat',lat:40.31,lon:36.55,tz:'Europe/Istanbul'},
+{name:'Trabzon',lat:41.00,lon:39.72,tz:'Europe/Istanbul'},
+{name:'Tunceli',lat:39.11,lon:39.55,tz:'Europe/Istanbul'},
+{name:'Uşak',lat:38.67,lon:29.41,tz:'Europe/Istanbul'},
+{name:'Van',lat:38.49,lon:43.38,tz:'Europe/Istanbul'},
+{name:'Yozgat',lat:39.82,lon:34.81,tz:'Europe/Istanbul'},
+{name:'Yalova',lat:40.65,lon:29.27,tz:'Europe/Istanbul'},
+{name:'Zonguldak',lat:41.45,lon:31.79,tz:'Europe/Istanbul'}
+];
+let activeMapQuery='İstanbul';
+function initMapDistanceSelectors(){
+const aSel=$('distCityA'),bSel=$('distCityB');
+mapCities.forEach((c,i)=>{
+const o1=document.createElement('option');o1.value=i;o1.textContent=c.name;
+const o2=document.createElement('option');o2.value=i;o2.textContent=c.name;
+if(c.name==='İstanbul')o1.selected=true;
+if(c.name==='Ankara')o2.selected=true;
+aSel.appendChild(o1);
+bSel.appendChild(o2);
+});
+calcMapDistance();
+}
+function haversineKm(a,b){
+const R=6371,toRad=d=>d*Math.PI/180;
+const dLat=toRad(b.lat-a.lat),dLon=toRad(b.lon-a.lon);
+const h=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;
+return 2*R*Math.asin(Math.sqrt(h));
+}
+function calcMapDistance(){
+const a=mapCities[Number($('distCityA').value)||0];
+const b=mapCities[Number($('distCityB').value)||0];
+if(!a||!b)return;
+const km=haversineKm(a,b);
+$('mapDistResult').textContent=Math.round(km).toLocaleString('tr-TR')+' km';
+}
+initMapDistanceSelectors();
+function syncGoogleEmbed(){
+const frame=$('gmapFrame');
+if(frame.classList.contains('hidden'))return;
+frame.src='https://www.google.com/maps?q='+encodeURIComponent(activeMapQuery)+'&output=embed';
+}
+function openSelectedInGoogleMaps(){
+if(!navigator.onLine){alert('Google Haritalar için internet bağlantısı gerekir.');return}
+const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(activeMapQuery);
+window.open(url,'_blank','noopener,noreferrer');
+}
+function openRouteInGoogleMaps(){
+if(!navigator.onLine){alert('Google Haritalar için internet bağlantısı gerekir.');return}
+const a=mapCities[Number($('distCityA').value)||0];
+const b=mapCities[Number($('distCityB').value)||0];
+if(!a||!b)return;
+const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a.name)+'&destination='+encodeURIComponent(b.name);
+window.open(url,'_blank','noopener,noreferrer');
+}
+function toggleGoogleEmbed(){
+const frame=$('gmapFrame');
+if(!navigator.onLine&&frame.classList.contains('hidden')){
+alert('Gömülü Google Harita için internet bağlantısı gerekir.');
+return;
+}
+frame.classList.toggle('hidden');
+if(!frame.classList.contains('hidden'))syncGoogleEmbed();
+else frame.src='';
+}
+let mScale=1,mX=0,mY=0,mDrag=false,mStartX=0,mStartY=0,mRaf=0;
+function applyMap(){
+mRaf=0;$('mapLayer').setAttribute('transform',`translate(${mX},${mY}) scale(${mScale})`);
+const size=Math.min(11,7*800/($('mapWrap').clientWidth||800))/mScale;
+document.querySelectorAll('.geo-label').forEach(t=>t.style.fontSize=size+'px');
+}
+function schedMap(){if(!mRaf)mRaf=requestAnimationFrame(applyMap)}
+function mapZoom(f){const s=Math.max(.8,Math.min(12,mScale*f)),r=s/mScale;mX=400-(400-mX)*r;mY=200-(200-mY)*r;mScale=s;schedMap()}
+function mapReset(){mScale=1;mX=0;mY=0;schedMap()}
+function selectRegion(name,info){
+activeMapQuery=name;
+$('mapInfoTitle').textContent=name;
+$('mapInfoDetail').textContent=info;
+syncGoogleEmbed();
+}
+const mapWrap=$('mapWrap');
+mapWrap.addEventListener('pointerdown',e=>{mDrag=true;mStartX=e.clientX;mStartY=e.clientY});
+mapWrap.addEventListener('pointermove',e=>{
+if(!mDrag)return;
+if(!mapWrap.hasPointerCapture(e.pointerId)){
+if(Math.hypot(e.clientX-mStartX,e.clientY-mStartY)<5)return;
+mapWrap.setPointerCapture(e.pointerId);
+}
+const k=800/mapWrap.clientWidth;
+mX+=(e.clientX-mStartX)*k;mY+=(e.clientY-mStartY)*k;
+mStartX=e.clientX;mStartY=e.clientY;schedMap();
+});
+['pointerup','pointercancel'].forEach(t=>mapWrap.addEventListener(t,()=>{mDrag=false}));
+mapWrap.addEventListener('wheel',e=>{e.preventDefault();mapZoom(e.deltaY<0?1.18:0.84)},{passive:false});
+let weatherAutoLoaded=false;
+function getWeatherDesc(code){
+const map={
+0:'Açık',1:'Çoğunlukla açık',2:'Parçalı bulutlu',3:'Kapalı',
+45:'Sisli',48:'Kırağılı sis',
+51:'Hafif çiseleme',53:'Orta çiseleme',55:'Yoğun çiseleme',
+61:'Hafif yağmur',63:'Orta yağmur',65:'Şiddetli yağmur',
+71:'Hafif kar',73:'Orta kar',75:'Yoğun kar',77:'Kar taneleri',
+80:'Hafif sağanak',81:'Orta sağanak',82:'Şiddetli sağanak',
+85:'Hafif kar sağanağı',86:'Yoğun kar sağanağı',
+95:'Gök gürültülü fırtına',96:'Dolu ile fırtına',99:'Şiddetli dolu fırtınası'
+};
+return map[code]??`Kod: ${code}`;
+}
+async function fetchWeatherByCoords(lat,lon,label){
+if(!navigator.onLine){
+$('weatherStatus').textContent='İnternet bağlantısı yok.';
+return null;
+}
+$('weatherStatus').textContent=`${label} için hava durumu alınıyor...`;
+try{
+const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+const res=await fetch(url);
+if(!res.ok)throw new Error('HTTP '+res.status);
+const data=await res.json();
+const cur=data.current||{};
+const desc=getWeatherDesc(cur.weather_code);
+const temp=typeof cur.temperature_2m==='number'?`${Math.round(cur.temperature_2m)}°C`:'--°C';
+const feels=typeof cur.apparent_temperature==='number'?`${Math.round(cur.apparent_temperature)}°C`:'--°C';
+const hum=typeof cur.relative_humidity_2m==='number'?`${Math.round(cur.relative_humidity_2m)}%`:'--%';
+const wind=typeof cur.wind_speed_10m==='number'?`${Math.round(cur.wind_speed_10m)} km/s`:'-- km/s';
+$('wTemp').textContent=temp;
+$('wDesc').textContent=`${label} • ${desc}`;
+$('wFeels').textContent=feels;
+$('wHumidity').textContent=hum;
+$('wWind').textContent=wind;
+$('weatherStatus').textContent=`Güncellendi: ${label} (${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})})`;
+const days=data.daily?.time||[];
+const maxs=data.daily?.temperature_2m_max||[];
+const mins=data.daily?.temperature_2m_min||[];
+const codes=data.daily?.weather_code||[];
+const frag=document.createDocumentFragment();
+days.slice(0,5).forEach((d,i)=>{
+const row=document.createElement('div');
+row.className='item';
+const left=document.createElement('span');
+left.textContent=`${d} — ${getWeatherDesc(codes[i])}`;
+const right=document.createElement('span');
+right.textContent=`${Math.round(mins[i])}°C / ${Math.round(maxs[i])}°C`;
+row.append(left,right);
+frag.append(row);
+});
+if($('weatherForecast')){
+$('weatherForecast').replaceChildren(frag.childNodes.length?frag:Object.assign(document.createElement('p'),{className:'small',textContent:'Tahmin verisi bulunamadı.'}));
+}
+return `${label}: ${temp}, ${desc} (Hissedilen ${feels}, Nem ${hum}, Rüzgâr ${wind})`;
+}catch(e){
+$('weatherStatus').textContent='Hava durumu verisi alınamadı.';
+return null;
+}
+}
+async function searchWeather(overrideCity){
+const q=String(overrideCity??$('weatherCityInput').value??'').trim();
+if(!q){
+$('weatherStatus').textContent='Lütfen bir şehir adı gir.';
+return null;
+}
+localStorage.setItem('dsx_weather_city',q);
+if(overrideCity!==undefined)$('weatherCityInput').value=q;
+if(!navigator.onLine){
+$('weatherStatus').textContent='İnternet bağlantısı yok.';
+return null;
+}
+$('weatherStatus').textContent=`"${q}" aranıyor...`;
+try{
+const geoUrl=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=tr&format=json`;
+const res=await fetch(geoUrl);
+if(!res.ok)throw new Error('Geo HTTP '+res.status);
+const geo=await res.json();
+const place=geo.results?.[0];
+if(!place){
+$('weatherStatus').textContent=`"${q}" bulunamadı.`;
+return null;
+}
+const label=[place.name,place.admin1,place.country].filter(Boolean).join(', ');
+return await fetchWeatherByCoords(place.latitude,place.longitude,label);
+}catch(e){
+$('weatherStatus').textContent='Konum araması başarısız oldu.';
+return null;
+}
+}
+async function weatherByIP(){
+$('weatherStatus').textContent='Yaklaşık konum alınıyor...';
+try{
+const d=await getJSON('https://ipwho.is/');
+if(!d.success)throw new Error('ip');
+await fetchWeatherByCoords(d.latitude,d.longitude,`${d.city} (yaklaşık)`);
+if(d.city)$('weatherCityInput').value=d.city;
+}catch(e){$('weatherStatus').textContent='Konum alınamadı. Şehir adını yazıp SORGULA düğmesine bas.'}
+}
+async function showLocation(lat,lon){
+let name='';
+try{
+const d=await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`);
+name=d.city||d.principalSubdivision||d.locality||'';
+}catch(e){}
+localStorage.setItem('dsx_last_loc',JSON.stringify({lat,lon,name}));
+if(name)$('weatherCityInput').value=name;
+await fetchWeatherByCoords(lat,lon,name||'Mevcut Konum');
+}
+function useMyLocationWeather(){
+const fallback=()=>{
+let last=null;
+try{last=JSON.parse(localStorage.getItem('dsx_last_loc'))}catch(e){}
+if(!last)return weatherByIP();
+if(last.name)$('weatherCityInput').value=last.name;
+fetchWeatherByCoords(last.lat,last.lon,`${last.name||'Konum'} (son konum)`);
+};
+if(!navigator.geolocation)return fallback();
+$('weatherStatus').textContent='Konum alınıyor...';
+navigator.geolocation.getCurrentPosition(
+pos=>showLocation(pos.coords.latitude,pos.coords.longitude),
+fallback,
+{timeout:8000}
+);
+}
+function autoLoadWeather(){
+if(weatherAutoLoaded)return;
+weatherAutoLoaded=true;
+useMyLocationWeather();
+}
+$('weatherCityInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchWeather()});
+let marketsInitialized=false,marketSymbol=['FX:USDTRY','Dolar / TL (USD/TRY)'];
+function setMarketSymbol(symbol,title){
+marketSymbol=[symbol,title];
+const frame=$('tvChartFrame');
+$('marketActiveTitle').textContent=title||symbol;
+if(!navigator.onLine){
+$('marketStatus').textContent='Canlı grafik için internet bağlantısı gerekir.';
+return;
+}
+frame.src=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(symbol)}&interval=60&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=06120a&theme=dark&style=1&timezone=Europe%2FIstanbul&locale=tr`;
+}
+async function getJSON(url){
+const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+if(!r.ok)throw new Error('HTTP '+r.status);
+return r.json();
+}
+async function loadExchangeRates(){
+$('marketStatus').textContent='Kurlar güncelleniyor...';
+const sources=[
+['exchangerate-api.com',async()=>{const d=await getJSON('https://open.er-api.com/v6/latest/USD');return [d.rates.TRY,d.rates.TRY/d.rates.EUR]}],
+['frankfurter.dev',async()=>{const [u,e]=await Promise.all(['USD','EUR'].map(c=>getJSON(`https://api.frankfurter.dev/v1/latest?base=${c}&symbols=TRY`)));return [u.rates.TRY,e.rates.TRY]}]
+];
+for(const [name,get] of sources){
+try{
+const [usd,eur]=await get();
+if(!usd||!eur)continue;
+$('rateUsdTry').textContent=usd.toFixed(4)+' ₺';
+$('rateEurTry').textContent=eur.toFixed(4)+' ₺';
+$('marketStatus').textContent=`Güncellendi · Kaynak: ${name}`;
+return;
+}catch(e){}
+}
+$('marketStatus').textContent='Kurlar alınamadı. İnternet bağlantını kontrol et.';
+}
+function initMarkets(){
+setMarketSymbol(...marketSymbol);
+if(marketsInitialized)return;
+marketsInitialized=true;
+loadExchangeRates();
+}
+let notificationsList=load('dsx_notifications',[]);
+function updateNotifPermStatus(){
+if(!('Notification' in window)){
+$('notifPermStatus').textContent='Bu tarayıcı sistem bildirimlerini desteklemiyor (uygulama içi sistem bildirimi aktif).';
+return;
+}
+const perm=Notification.permission;
+if(perm==='granted')$('notifPermStatus').textContent='Tarayıcı sistem bildirimi izni: AÇIK';
+else if(perm==='denied')$('notifPermStatus').textContent='Tarayıcı sistem bildirimi izni: REDDEDİLDİ (tarayıcı ayarlarından açılabilir).';
+else $('notifPermStatus').textContent='Tarayıcı sistem bildirimi izni: BEKLİYOR';
+}
+async function requestSystemNotificationPermission(){
+if(!('Notification' in window)){
+pushSystemNotification('Sistem','Bu tarayıcı sistem bildirimi desteklemiyor, uygulama içi bildirim kullanılıyor.');
+return;
+}
+try{
+const res=await Notification.requestPermission();
+updateNotifPermStatus();
+pushSystemNotification('Sistem',res==='granted'?'Tarayıcı sistem bildirimleri etkinleştirildi.':'Sistem bildirimi izni verilmedi.');
+}catch(e){
+updateNotifPermStatus();
+}
+}
+function saveNotifications(){
+localStorage.setItem('dsx_notifications',JSON.stringify(notificationsList.slice(0,50)));
+renderNotifications();
+}
+function renderNotifications(){
+updateNotifPermStatus();
+const wrap=$('notifList');
+if(!notificationsList.length){
+wrap.innerHTML='<p class="small">Henüz sistem bildirimi yok.</p>';
+return;
+}
+const frag=document.createDocumentFragment();
+notificationsList.forEach((n,idx)=>{
+const row=document.createElement('div');
+row.className='item';
+const left=document.createElement('span');
+left.textContent=`[${n.time}] ${n.title}: ${n.body}`;
+const del=document.createElement('button');
+del.textContent='SİL';
+del.onclick=()=>{notificationsList.splice(idx,1);saveNotifications()};
+row.append(left,del);
+frag.append(row);
+});
+wrap.replaceChildren(frag);
+}
+function pushSystemNotification(title,body){
+const now=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+notificationsList.unshift({title:String(title||'Sistem'),body:String(body||''),time:now});
+saveNotifications();
+if('Notification' in window&&Notification.permission==='granted'){
+try{new Notification(String(title||'Super Tool'),{body:String(body||'')})}catch(e){}
+}
+}
+function clearNotifications(){
+notificationsList=[];
+saveNotifications();
+}
+renderNotifications();
+// TÜİK ADNKS: 31.12.2025 nüfusu, yıllık artış binde 5
+const TR_RATE=86092168*0.005/31557600;
+const trNow=t=>86092168+TR_RATE*(t-Date.UTC(2025,11,31))/1000;
+const popData=[
+{id:'asia',name:'Asya',type:'continent',pop:4800000000,ratePerSec:1.18,tag:'Kıta'},
+{id:'africa',name:'Afrika',type:'continent',pop:1500000000,ratePerSec:1.05,tag:'Kıta'},
+{id:'europe',name:'Avrupa',type:'continent',pop:745000000,ratePerSec:-0.03,tag:'Kıta'},
+{id:'namerica',name:'Kuzey Amerika',type:'continent',pop:610000000,ratePerSec:0.11,tag:'Kıta'},
+{id:'samerica',name:'Güney Amerika',type:'continent',pop:440000000,ratePerSec:0.09,tag:'Kıta'},
+{id:'oceania',name:'Okyanusya',type:'continent',pop:46000000,ratePerSec:0.015,tag:'Kıta'},
+{id:'india',name:'Hindistan',type:'country',pop:1450000000,ratePerSec:0.41,tag:'Ülke'},
+{id:'china',name:'Çin',type:'country',pop:1410000000,ratePerSec:-0.05,tag:'Ülke'},
+{id:'usa',name:'ABD',type:'country',pop:340000000,ratePerSec:0.06,tag:'Ülke'},
+{id:'indonesia',name:'Endonezya',type:'country',pop:280000000,ratePerSec:0.07,tag:'Ülke'},
+{id:'pakistan',name:'Pakistan',type:'country',pop:245000000,ratePerSec:0.14,tag:'Ülke'},
+{id:'brazil',name:'Brezilya',type:'country',pop:212000000,ratePerSec:0.03,tag:'Ülke'},
+{id:'japan',name:'Japonya',type:'country',pop:123000000,ratePerSec:-0.02,tag:'Ülke'},
+{id:'turkey',name:'Türkiye',type:'country',pop:trNow(Date.now()),ratePerSec:TR_RATE,tag:'Ülke'},
+{id:'germany',name:'Almanya',type:'country',pop:84500000,ratePerSec:0.004,tag:'Ülke'}
+];
+const simStart=Date.now();
+let filteredRows=popData.slice();
+let simMode='selected';
+function initPopTargetOptions(){
+const sel=$('popTarget');
+popData.forEach(x=>{
+const opt=document.createElement('option');
+opt.value=x.id;
+opt.textContent=x.name;
+sel.appendChild(opt);
+});
+}
+initPopTargetOptions();
+function updateSimTarget(){
+simMode=$('popTarget').value||'selected';
+tickPopulationSim();
+}
+function renderPop(){
+const q=($('popSearch').value||'').trim().toLowerCase();
+const t=$('popType').value||'all';
+const sort=$('popSort').value||'default';
+filteredRows=popData.filter(x=>(t==='all'||x.type===t)&&x.name.toLowerCase().includes(q));
+if(sort==='pop_desc')filteredRows.sort((a,b)=>b.pop-a.pop);
+else if(sort==='rate_desc')filteredRows.sort((a,b)=>b.ratePerSec-a.ratePerSec);
+const frag=document.createDocumentFragment();
+filteredRows.forEach(x=>{
+const d=document.createElement('div');d.className='item';
+const left=document.createElement('span');left.textContent=`${x.name} (${x.tag})`;
+const right=document.createElement('span');right.textContent='~'+Math.round(x.pop).toLocaleString('tr-TR');
+d.append(left,right);frag.append(d);
+});
+$('popList').replaceChildren(frag);
+tickPopulationSim();
+}
+function tickPopulationSim(){
+const elapsedSec=(Date.now()-simStart)/1000;
+if(simMode==='selected'){
+const continents=filteredRows.filter(x=>x.type==='continent');
+const rows=continents.length?continents:filteredRows;
+const base=rows.reduce((s,x)=>s+x.pop,0);
+const rate=rows.reduce((s,x)=>s+x.ratePerSec,0);
+const cur=Math.max(0,Math.round(base+rate*elapsedSec));
+$('popLive').textContent=cur.toLocaleString('tr-TR');
+$('popLiveLabel').textContent=`Canlı Simülasyon (${rows.length} kayıt)`;
+$('popRate').textContent=(rate>=0?'+':'')+rate.toFixed(2)+'/sn';
+}else{
+const item=popData.find(x=>x.id===simMode)||popData[0];
+const cur=Math.max(0,Math.round(item.pop+item.ratePerSec*elapsedSec));
+$('popLive').textContent=cur.toLocaleString('tr-TR');
+$('popLiveLabel').textContent=`Canlı Simülasyon (${item.name})`;
+$('popRate').textContent=(item.ratePerSec>=0?'+':'')+item.ratePerSec.toFixed(2)+'/sn';
+}
+}
+renderPop();
+setInterval(()=>{if($('population').classList.contains('active'))tickPopulationSim()},1000);
+function networkInfo(){
+const c=navigator.connection;
+$('connection').textContent=c?(c.effectiveType||c.type||'Bilinmiyor'):'Tarayıcı paylaşmıyor';
+$('onlineState').textContent=navigator.onLine?'İNTERNETE BAĞLI':'ÇEVRİMDIŞI';
+$('envMeta').textContent=`${screen.width}x${screen.height} | ${navigator.language}`;
+}
+async function getIP(){
+$('publicIP').textContent='Sorgulanıyor...';
+try{const r=await fetch('https://api.ipify.org?format=json');$('publicIP').textContent=(await r.json()).ip}catch(e){$('publicIP').textContent='Sorgulanamadı.'}
+}
+networkInfo();window.addEventListener('online',networkInfo);window.addEventListener('offline',networkInfo);
+$('notesText').value=localStorage.getItem('dsx_notes')||'';
+function saveNotes(){localStorage.setItem('dsx_notes',$('notesText').value);$('notesMsg').textContent='Notlar kaydedildi.';updateHomeSummary()}
+function clearNotes(){if(confirm('Notlar silinsin mi?')){$('notesText').value='';saveNotes()}}
+let tasks=load('dsx_tasks',[]);
+function renderTasks(){
+const filter=$('taskFilter').value||'all';
+const frag=document.createDocumentFragment();
+tasks.forEach((t,i)=>{
+if(filter==='open'&&t.done)return;
+if(filter==='done'&&!t.done)return;
+const d=document.createElement('div');d.className='item';
+const s=document.createElement('span');s.textContent=(t.done?'✓ ':'')+t.text+(t.due?` (${t.due}${!t.done&&t.due<dayKey(0)?' · GECİKTİ':''})`:'');
+const b=document.createElement('button');b.textContent=t.done?'SİL':'TAMAM';
+b.onclick=()=>{if(t.done)tasks.splice(i,1);else t.done=true;saveTasks()};
+d.append(s,b);frag.append(d);
+});
+$('taskList').replaceChildren(frag);
+updateHomeSummary();
+}
+function saveTasks(){localStorage.setItem('dsx_tasks',JSON.stringify(tasks));renderTasks()}
+function addTask(){const v=$('taskInput').value.trim();if(!v)return;tasks.push({text:v,done:false,due:$('taskDue').value});$('taskInput').value='';$('taskDue').value='';saveTasks();pushSystemNotification('Yeni Görev',v)}
+renderTasks();
+updateHomeSummary();
+const backupLists=['dsx_lessons','dsx_health','dsx_hidden','dsx_events','dsx_favs','dsx_cards','dsx_money','dsx_tasks','dsx_ai_memory','dsx_notifications'];
+const backupTexts=['dsx_rps','dsx_budget','dsx_notes','dsx_theme','dsx_fontsize','dsx_weather_city'];
+const backupObjects=['dsx_habits','dsx_vault'];
+function exportNotesJSON(){
+const data={};
+[...backupLists,...backupTexts,...backupObjects].forEach(k=>{
+const v=localStorage.getItem(k);
+if(v!==null)data[k]=v;
+});
+data.dsx_notes=$('notesText').value;
+const payload={app:'Super Tool',exportedAt:new Date().toISOString(),data};
+const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='dsx-3.1-tam-yedek.json';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+$('backupMsg').textContent='JSON yedeği indirildi.';
+}
+function triggerImportJSON(){
+$('jsonImportInput').click();
+}
+function validBackupValue(k,v){
+if(typeof v!=='string')return false;
+if(backupTexts.includes(k))return true;
+const x=JSON.parse(v);
+const fields={dsx_events:['name','date'],dsx_money:['date','desc'],dsx_lessons:['name','time'],dsx_cards:['title'],dsx_tasks:['text'],dsx_health:['date']};
+if(fields[k]&&!(Array.isArray(x)&&x.every(i=>fields[k].every(f=>typeof i?.[f]==='string'))))return false;
+if(backupLists.includes(k))return Array.isArray(x)&&x.every(i=>i&&typeof i==='object');
+if(k==='dsx_habits')return Array.isArray(x?.items)&&x.items.every(i=>i&&typeof i.name==='string');
+return ['salt','iv','data'].every(p=>Array.isArray(x?.[p]));
+}
+function restoreBackup(parsed){
+let data=parsed.data;
+if(!data){
+// eski yedekler: yalnizca not ve gorev
+data={};
+if(typeof parsed.notes==='string')data.dsx_notes=parsed.notes;
+if(Array.isArray(parsed.tasks))data.dsx_tasks=JSON.stringify(parsed.tasks);
+}
+const keys=[...backupLists,...backupTexts,...backupObjects].filter(k=>k in data);
+if(!keys.length||!keys.every(k=>validBackupValue(k,data[k])))throw new Error('invalid');
+if(!confirm('Yedekteki veriler mevcut verilerin üzerine yazılsın mı?'))return;
+keys.forEach(k=>localStorage.setItem(k,data[k]));
+location.reload();
+}
+$('jsonImportInput').addEventListener('change',e=>{
+const file=e.target.files?.[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+restoreBackup(JSON.parse(String(reader.result||'')));
+}catch(err){
+$('backupMsg').textContent='Geçersiz yedek dosyası.';
+}
+e.target.value='';
+};
+reader.readAsText(file);
+});
+async function deriveKey(pass,salt){
+const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function saveVault(){
+const t=$('vaultNote').value,p=$('vaultPassword').value;
+if(!t||!p){$('vaultMsg').textContent='Not ve parola gerekli.';return}
+try{
+const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveKey(p,salt);
+const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(t));
+localStorage.setItem('dsx_vault',JSON.stringify({salt:Array.from(salt),iv:Array.from(iv),data:Array.from(new Uint8Array(enc))}));
+$('vaultMsg').textContent='Şifreli kasa kaydedildi.';
+}catch(e){$('vaultMsg').textContent='Kaydedilemedi.'}
+}
+async function openVault(){
+const p=$('vaultPassword').value,d=load('dsx_vault',null);
+if(!p||!d){$('vaultMsg').textContent='Parola veya kayıt bulunamadı.';return}
+try{const key=await deriveKey(p,new Uint8Array(d.salt));const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(d.iv)},key,new Uint8Array(d.data));$('vaultNote').value=new TextDecoder().decode(dec);$('vaultMsg').textContent='Kasa açıldı.'}catch(e){$('vaultMsg').textContent='Parola yanlış veya kayıt bozuk.'}
+}
+function deleteVault(){if(confirm('Kasa silinsin mi?')){localStorage.removeItem('dsx_vault');$('vaultNote').value='';$('vaultMsg').textContent='Kasa silindi.'}}
+function switchGame(gameId){
+document.querySelectorAll('#game .game-panel').forEach(p=>p.classList.toggle('active',p.id===gameId));
+document.querySelectorAll('#game button.subtab').forEach(b=>b.classList.toggle('active',b.dataset.game===gameId));
+}
+let secret=Math.floor(Math.random()*100)+1;
+function guessNumber(){
+const n=Number($('guess').value);
+if(!n||n<1||n>100){$('gameMsg').textContent='1-100 arasında sayı gir.';return}
+$('gameMsg').textContent=n===secret?'Tebrikler! Bildin.':n<secret?'Daha büyük dene.':'Daha küçük dene.';
+}
+function newGame(){secret=Math.floor(Math.random()*100)+1;$('guess').value='';$('gameMsg').textContent='Yeni oyun başladı.'}
+let reflexState='idle',reflexTimer=0,reflexStart=0,reflexBestMs=null;
+function handleReflexClick(){
+const box=$('reflexBox');
+if(reflexState==='idle'||reflexState==='done'){
+clearTimeout(reflexTimer);
+reflexState='waiting';
+box.classList.remove('reflex-go');
+box.classList.add('reflex-wait');
+$('reflexTitle').textContent='BEKLE...';
+$('reflexSub').textContent='Yeşil olunca hemen tıkla!';
+const delay=900+Math.floor(Math.random()*2100);
+reflexTimer=setTimeout(()=>{
+reflexState='go';
+box.classList.remove('reflex-wait');
+box.classList.add('reflex-go');
+$('reflexTitle').textContent='ŞİMDİ TIKLA!';
+$('reflexSub').textContent='Hızlı ol!';
+reflexStart=performance.now();
+},delay);
+}else if(reflexState==='waiting'){
+clearTimeout(reflexTimer);
+reflexState='idle';
+box.classList.remove('reflex-wait','reflex-go');
+$('reflexTitle').textContent='ERKEN BASTIN!';
+$('reflexSub').textContent='Tekrar denemek için tıkla.';
+}else if(reflexState==='go'){
+const ms=Math.round(performance.now()-reflexStart);
+reflexState='done';
+box.classList.remove('reflex-go');
+$('reflexTitle').textContent=`${ms} ms — TEKRAR OYNA`;
+$('reflexSub').textContent='Yeni deneme için tıkla.';
+$('reflexLast').textContent=`${ms} ms`;
+if(reflexBestMs===null||ms<reflexBestMs){
+reflexBestMs=ms;
+$('reflexBest').textContent=`${reflexBestMs} ms`;
+}
+}
+}
+let rpsWins=0,rpsLosses=0,rpsStreak=0,rpsMoves=[],rpsLog=[];
+const rpsNames={rock:'Taş',paper:'Kağıt',scissors:'Makas'};
+const rpsIcons={rock:'✊',paper:'✋',scissors:'✌️'};
+const rpsBeats={rock:'scissors',paper:'rock',scissors:'paper'};
+let rpsStats=load('dsx_rps',{matches:0,best:0});
+function renderRPS(){
+$('rpsWin').textContent=rpsWins;$('rpsLose').textContent=rpsLosses;
+$('rpsStats').textContent=`Seri: ${rpsStreak} · En iyi seri: ${rpsStats.best} · Kazanılan maç: ${rpsStats.matches}`;
+$('rpsHistory').textContent=rpsLog.join(' | ');
+}
+function botChoice(){
+const keys=Object.keys(rpsNames),random=keys[Math.floor(Math.random()*3)];
+if($('rpsLevel').value!=='hard'||rpsMoves.length<3||Math.random()<.3)return random;
+const count=k=>rpsMoves.filter(m=>m===k).length;
+const likely=[...keys].sort((a,b)=>count(b)-count(a))[0];
+return keys.find(k=>rpsBeats[k]===likely);
+}
+function playRPS(choice){
+if(rpsWins===5||rpsLosses===5)resetRPS();
+const bot=botChoice();
+rpsMoves=[...rpsMoves,choice].slice(-10);
+let result='Berabere';
+if(rpsBeats[choice]===bot){rpsWins++;rpsStreak++;result='Kazandın'}
+else if(choice!==bot){rpsLosses++;rpsStreak=0;result='Kaybettin'}
+rpsStats.best=Math.max(rpsStats.best,rpsStreak);
+let msg=`${result}! Sen: ${rpsNames[choice]} · Sistem: ${rpsNames[bot]}`;
+if(rpsWins===5){rpsStats.matches++;msg='🏆 Maçı kazandın!'}
+if(rpsLosses===5)msg='Maçı sistem kazandı.';
+localStorage.setItem('dsx_rps',JSON.stringify(rpsStats));
+rpsLog=[rpsIcons[choice]+' '+rpsIcons[bot],...rpsLog].slice(0,5);
+$('rpsArena').textContent=rpsIcons[choice]+' '+rpsIcons[bot];
+$('rpsMsg').textContent=msg;renderRPS();
+}
+function resetRPS(){
+rpsWins=rpsLosses=0;rpsLog=[];
+$('rpsArena').textContent='✊ ✊';$('rpsMsg').textContent='Yeni maç başladı.';renderRPS();
+}
+renderRPS();
+function changeTheme(){applyThemeValue($('theme').value)}
+function changeFontSize(){document.documentElement.style.setProperty('--fs',$('fontSize').value);localStorage.setItem('dsx_fontsize',$('fontSize').value)}
+function resetAllData(){
+if(confirm('Tüm yerel veriler silinsin mi?')){
+['dsx_account','dsx_notes','dsx_tasks','dsx_vault','dsx_theme','dsx_fontsize','dsx_weather_city','dsx_notifications','dsx_ai_memory','dsx_habits','dsx_cards','dsx_money','dsx_events','dsx_favs','dsx_budget','dsx_pin','dsx_reminded','dsx_rps','dsx_lessons','dsx_health','dsx_hidden'].forEach(k=>localStorage.removeItem(k));
+sessionStorage.removeItem('dsx_logged');
+location.reload();
+}
+}
+const savedTheme=localStorage.getItem('dsx_theme');
+if(savedTheme){applyThemeValue(savedTheme)}
+const savedFontSize=localStorage.getItem('dsx_fontsize');
+if(savedFontSize){$('fontSize').value=savedFontSize;changeFontSize()}
+const lower=s=>String(s).toLocaleLowerCase('tr-TR');
+function listRow(text,onDelete,onEdit){
+const d=document.createElement('div');d.className='item';
+const s=document.createElement('span');s.textContent=text;s.style.whiteSpace='pre-wrap';
+const b=document.createElement('button');b.textContent='SİL';b.onclick=()=>{if(confirm('Silinsin mi?'))onDelete()};
+d.append(s);
+if(onEdit){const e=document.createElement('button');e.textContent='DÜZENLE';e.onclick=onEdit;d.append(e)}
+d.append(b);return d;
+}
+function ask(label,old){const v=prompt(label,old);return v===null||!v.trim()?old:v.trim()}
+const store=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let cards=load('dsx_cards',[]);
+function renderCards(){
+const q=lower($('cardSearch').value);
+$('cardList').replaceChildren(...cards.filter(c=>lower(c.title+' '+c.cat+' '+c.body).includes(q)).map(c=>
+listRow(`${c.title}${c.cat?' ['+c.cat+']':''}\n${c.body}`,()=>{cards.splice(cards.indexOf(c),1);store('dsx_cards',cards);renderCards()},()=>{c.title=ask('Başlık',c.title);c.body=ask('Not',c.body);store('dsx_cards',cards);renderCards()})));
+}
+$('cardAdd').onclick=()=>{
+const title=$('cardTitle').value.trim(),body=$('cardBody').value.trim();
+if(!title)return alert('Başlık gir.');
+cards.unshift({title,body,cat:$('cardCat').value.trim()});
+store('dsx_cards',cards);
+$('cardTitle').value=$('cardBody').value='';renderCards();
+};
+$('cardSearch').oninput=renderCards;
+let money=load('dsx_money',[]);
+const tl=n=>n.toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+function renderMoney(){
+const rows=money.filter(m=>m.date.startsWith($('moneyMonth').value));
+const sum=sign=>rows.filter(m=>Math.sign(m.amt)===sign).reduce((a,m)=>a+m.amt,0);
+$('moneyTotal').textContent=tl(sum(1)+sum(-1));
+$('moneyDetail').textContent=`Gelir ${tl(sum(1))} · Gider ${tl(-sum(-1))}`;
+$('moneyList').replaceChildren(...rows.map(m=>listRow(`${m.date} · ${m.desc}: ${tl(m.amt)}`,()=>{money.splice(money.indexOf(m),1);store('dsx_money',money);renderMoney()},()=>{m.desc=ask('Açıklama',m.desc);const n=Number(ask('Tutar',String(Math.abs(m.amt))).replace(',','.'));if(n>0)m.amt=n*Math.sign(m.amt);store('dsx_money',money);renderMoney()})));
+}
+$('moneyAdd').onclick=()=>{
+const n=Number($('moneyAmt').value);
+if(!(n>0))return alert('Tutar gir.');
+const date=dayKey(0);
+money.unshift({date,desc:$('moneyDesc').value.trim()||'Kayıt',amt:n*Number($('moneyType').value),cat:$('moneyCat').value});
+store('dsx_money',money);
+$('moneyDesc').value=$('moneyAmt').value='';
+$('moneyMonth').value=date.slice(0,7);renderMoney();
+};
+$('moneyMonth').value=dayKey(0).slice(0,7);
+$('moneyMonth').onchange=renderMoney;
+function renderSummary(){
+const next=tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,3);
+const done=habitState.day===dayKey(0)?habitState.items.filter(i=>i.done).length:0;
+$('daySummary').textContent=[
+`Hava: ${$('wTemp').textContent} ${$('wDesc').textContent}`,
+`USD: ${$('rateUsdTry').textContent} · EUR: ${$('rateEurTry').textContent}`,
+`Alışkanlık: ${done} / ${habitState.items.length}`,
+'Sıradaki görevler: '+(next.map(t=>t.text+(t.due?` (${t.due})`:'')).join(', ')||'yok')
+].join('\n');
+}
+$('daySummary').style.whiteSpace='pre-line';
+const watch=new MutationObserver(renderSummary);
+['wTemp','wDesc','rateUsdTry','rateEurTry','taskList','habitList'].forEach(id=>watch.observe($(id),{childList:true}));
+const pages=[...document.querySelectorAll('#mainMenu button')];
+$('pageNames').append(...pages.map(b=>new Option(b.textContent)));
+function findPage(){
+const q=lower($('pageSearch').value.trim());
+const hit=q&&(pages.find(b=>lower(b.textContent)===q)||pages.find(b=>lower(b.textContent).includes(q)));
+if(hit){show(hit.dataset.page);$('pageSearch').value=''}
+}
+$('pageSearch').onchange=findPage;
+$('prayerBtn').onclick=async()=>{
+const city=$('weatherCityInput').value.trim()||'İstanbul',out=$('prayerOut');
+out.textContent='Alınıyor...';
+try{
+const geo=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=tr`)).json();
+const p=geo.results[0];
+const date=dayKey(0).split('-').reverse().join('-');
+const r=await(await fetch(`https://api.aladhan.com/v1/timings/${date}?latitude=${p.latitude}&longitude=${p.longitude}&method=13`)).json();
+const t=r.data.timings;
+out.textContent=`${p.name}: İmsak ${t.Fajr} · Güneş ${t.Sunrise} · Öğle ${t.Dhuhr} · İkindi ${t.Asr} · Akşam ${t.Maghrib} · Yatsı ${t.Isha}`;
+}catch(e){out.textContent='Vakitler alınamadı.'}
+};
+const due=tasks.filter(t=>!t.done&&t.due&&t.due<=dayKey(0)).length;
+if(due&&localStorage.getItem('dsx_reminded')!==dayKey(0)){
+localStorage.setItem('dsx_reminded',dayKey(0));
+pushSystemNotification('Görev Hatırlatma',`${due} görevin günü geldi veya geçti.`);
+}
+renderCards();renderMoney();renderSummary();
+if(navigator.onLine){autoLoadWeather();loadExchangeRates()}
+// Gerçek veri: sınırlar Natural Earth, nüfus Dünya Bankası
+const GEO_URL='https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_110m_admin_0_countries.geojson';
+const px=lon=>(lon+180)/360*800,py=lat=>(90-lat)/180*400;
+const polygons=g=>g.type==='Polygon'?[g.coordinates]:g.coordinates;
+function areaKm2(g){
+const rad=Math.PI/180;
+const ring=r=>Math.abs(r.slice(1).reduce((s,p,i)=>s+(p[0]-r[i][0])*rad*(2+Math.sin(r[i][1]*rad)+Math.sin(p[1]*rad)),0))*6371**2/2;
+return polygons(g).reduce((s,p)=>s+ring(p[0])-p.slice(1).reduce((t,r)=>t+ring(r),0),0);
+}
+const isoOf=p=>p.ISO_A3_EH!=='-99'?p.ISO_A3_EH:p.ADM0_A3;
+// Türkiye il haritası
+const tx=lon=>(lon-25.5)/19.5*800,ty=lat=>(42.3-lat)*52.8+26;
+const TR_SOURCES=[
+['https://raw.githubusercontent.com/alpers/Turkey-Maps-GeoJSON/master/tr-cities.json',g=>g.features],
+['https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson',g=>g.features.filter(f=>f.properties.adm0_a3==='TUR')]
+];
+async function getProvinces(){
+for(const [url,pick] of TR_SOURCES){
+try{
+const res=await fetch(url);
+if(!res.ok)continue;
+const list=pick(await res.json()).filter(f=>f.geometry&&(f.properties.name_tr||f.properties.name));
+if(list.length>=81)return list;
+}catch(e){}
+}
+throw new Error('il verisi yok');
+}
+function drawTurkey(list){
+const make=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+const shapes=make('g',{}),labels=make('g',{});
+list.forEach(f=>{
+const p=f.properties,name=p.name_tr||p.name,parts=polygons(f.geometry);
+const path=make('path',{class:'province',d:parts.flat().map(r=>'M'+r.map(c=>tx(c[0]).toFixed(2)+','+ty(c[1]).toFixed(2)).join('L')+'Z').join('')});
+path.onclick=()=>selectRegion(name,`İl | Alan: ~${Math.round(areaKm2(f.geometry)).toLocaleString('tr-TR')} km²`);
+shapes.append(path);
+const ring=parts.map(q=>q[0]).sort((a,b)=>b.length-a.length)[0];
+const mid=i=>(Math.min(...ring.map(c=>c[i]))+Math.max(...ring.map(c=>c[i])))/2;
+const t=make('text',{class:'geo-label',x:tx(mid(0)),y:ty(mid(1))});
+t.textContent=name;labels.append(t);
+});
+$('mapLayer').replaceChildren(shapes,labels);
+applyMap();
+}
+let turkeyPromise;
+function loadTurkey(){
+turkeyPromise??=getProvinces().then(drawTurkey).catch(e=>{turkeyPromise=undefined;throw e});
+return turkeyPromise;
+}
+// Nüfus sayfası için ülke verisi
+let worldPromise;
+function loadWorld(){
+worldPromise??=getJSON(GEO_URL).then(geo=>geo.features).catch(e=>{worldPromise=undefined;throw e});
+return worldPromise;
+}
+let populationLoaded=false;
+async function loadPopulation(){
+if(populationLoaded)return;
+populationLoaded=true;
+try{
+const wb=code=>getJSON(`https://api.worldbank.org/v2/country/all/indicator/${code}?format=json&mrnev=1&per_page=400`).then(d=>new Map(d[1].map(r=>[r.countryiso3code,r])));
+const [features,pop,grow]=await Promise.all([loadWorld(),wb('SP.POP.TOTL'),wb('SP.POP.GROW')]);
+const names={Asia:'Asya',Africa:'Afrika',Europe:'Avrupa','North America':'Kuzey Amerika','South America':'Güney Amerika',Oceania:'Okyanusya'};
+const continents={},countries=[];
+features.forEach(f=>{
+const id=isoOf(f.properties),p=pop.get(id);
+if(!p)return;
+const rate=id==='TUR'?TR_RATE:p.value*(grow.get(id)?.value||0)/100/31557600;
+const now=id==='TUR'?trNow(simStart):p.value+rate*(simStart-Date.UTC(Number(p.date),6,1))/1000;
+countries.push({id,name:f.properties.NAME_TR||f.properties.NAME,type:'country',tag:'Ülke',pop:now,ratePerSec:rate,year:id==='TUR'?'2025':p.date});
+const key=names[f.properties.CONTINENT];
+if(!key)return;
+const c=continents[key]??={id:key,name:key,type:'continent',tag:'Kıta',pop:0,ratePerSec:0};
+c.pop+=now;c.ratePerSec+=rate;
+});
+popData.splice(0,popData.length,...Object.values(continents),...countries.sort((a,b)=>a.name.localeCompare(b.name,'tr')));
+$('popTarget').length=1;initPopTargetOptions();
+simMode='selected';renderPop();
+$('popSource').textContent='Kaynak: Türkiye için TÜİK 2025, diğerleri Dünya Bankası. Sayaç canlı sayım değil, tahmindir.';
+}catch(e){
+populationLoaded=false;
+$('popSource').textContent='Gerçek veri alınamadı; yerleşik yaklaşık rakamlar gösteriliyor.';
+}
+}
+// Bütçe ve kategori grafiği
+function renderBudget(){
+const out=money.filter(m=>m.amt<0&&m.date.startsWith($('moneyMonth').value));
+const total=out.reduce((s,m)=>s-m.amt,0),limit=Number($('budget').value);
+$('budgetMsg').textContent=!limit?'':total>limit?`Bütçe ${tl(total-limit)} aşıldı!`:`Bütçede ${tl(limit-total)} kaldı.`;
+const sums={};
+out.forEach(m=>sums[m.cat||'Diğer']=(sums[m.cat||'Diğer']||0)-m.amt);
+$('moneyChart').replaceChildren(...Object.entries(sums).map(([cat,v])=>{
+const row=document.createElement('div'),bar=document.createElement('div');
+row.textContent=`${cat}: ${tl(v)}`;
+bar.style.cssText=`height:8px;margin:4px 0 10px;background:var(--g);width:${v/total*100}%`;
+row.append(bar);return row;
+}));
+}
+$('budget').value=localStorage.getItem('dsx_budget')||'';
+$('budget').oninput=()=>{localStorage.setItem('dsx_budget',$('budget').value);renderBudget()};
+new MutationObserver(renderBudget).observe($('moneyList'),{childList:true});
+renderBudget();
+// Özel günler
+let events=load('dsx_events',[]);
+const daysLeft=date=>Math.round((Date.parse(date)-Date.parse(dayKey(0)))/864e5);
+const leftText=e=>{const n=daysLeft(e.date);return `${e.name}: ${n>0?n+' gün kaldı':n===0?'bugün':-n+' gün geçti'}`};
+function renderEvents(){
+events.sort((a,b)=>a.date.localeCompare(b.date));
+$('eventList').replaceChildren(...events.map(e=>listRow(leftText(e),()=>{events.splice(events.indexOf(e),1);store('dsx_events',events);renderEvents()},()=>{e.name=ask('Ad',e.name);const d=ask('Tarih (YYYY-AA-GG)',e.date);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(Date.parse(d)))e.date=d;store('dsx_events',events);renderEvents()})));
+$('eventSummary').textContent=events.filter(e=>daysLeft(e.date)>=0).slice(0,3).map(leftText).join(' · ');
+}
+$('eventAdd').onclick=()=>{
+const name=$('eventName').value.trim(),date=$('eventDate').value;
+if(!name||!date)return alert('Ad ve tarih gir.');
+events.push({name,date});store('dsx_events',events);
+$('eventName').value=$('eventDate').value='';renderEvents();
+};
+// Takvim
+function renderCalendar(){
+const month=$('calMonth').value,days={};
+const add=(date,text)=>{if(date?.startsWith(month))(days[date]??=[]).push(text)};
+tasks.forEach(t=>add(t.due,(t.done?'✓ ':'Görev: ')+t.text));
+habitState.items.forEach(h=>(h.days||[]).forEach(d=>add(d,'■ '+h.name)));
+money.forEach(m=>add(m.date,`${m.desc}: ${tl(m.amt)}`));
+events.forEach(e=>add(e.date,'★ '+e.name));
+const rows=Object.keys(days).sort().map(d=>{
+const row=document.createElement('p');row.style.whiteSpace='pre-line';
+row.textContent=d+'\n'+days[d].join('\n');return row;
+});
+$('calList').replaceChildren(...rows);
+if(!rows.length)$('calList').textContent='Bu ay kayıt yok.';
+}
+$('calMonth').value=dayKey(0).slice(0,7);
+$('calMonth').onchange=renderCalendar;
+// Döviz çevirici
+function convertMoney(){
+const rates={TRY:1,USD:parseFloat($('rateUsdTry').textContent),EUR:parseFloat($('rateEurTry').textContent)};
+const v=Number($('fxAmount').value)*rates[$('fxFrom').value]/rates[$('fxTo').value];
+$('fxResult').textContent=Number.isFinite(v)?`${formatNum(v)} ${$('fxTo').value}`:'Kur bekleniyor';
+}
+['fxAmount','fxFrom','fxTo'].forEach(id=>$(id).oninput=convertMoney);
+new MutationObserver(convertMoney).observe($('rateUsdTry'),{childList:true});
+// Favoriler
+let favs=load('dsx_favs',[]);
+$('favPick').append(...pages.map(b=>new Option(b.textContent,b.dataset.page)));
+function renderFavs(){
+$('favBar').replaceChildren(...favs.map(f=>{
+const page=pages.find(b=>b.dataset.page===f.id);
+const btn=document.createElement('button');
+btn.textContent='★ '+(page?.textContent||f.id);btn.onclick=()=>show(f.id);return btn;
+}));
+}
+$('favToggle').onclick=()=>{
+const id=$('favPick').value,had=favs.some(f=>f.id===id);
+favs=had?favs.filter(f=>f.id!==id):[...favs,{id}];
+store('dsx_favs',favs);renderFavs();
+$('favMsg').textContent=had?'Favorilerden çıkarıldı.':'Ana sayfaya eklendi.';
+};
+// PIN kilidi: sayfadan ayrılınca veya sekme gizlenince yeniden kilitlenir
+$('pinOk').onclick=async()=>{
+if(await hashPassword($('pinInput').value)!==localStorage.getItem('dsx_pin')){$('pinMsg').textContent='PIN yanlış.';return}
+unlocked=true;$('lock').classList.add('hidden');show(pendingPage);
+};
+$('pinCancel').onclick=()=>$('lock').classList.add('hidden');
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden&&lockedPages.some(id=>$(id).classList.contains('active'))){unlocked=false;show('home')}
+});
+$('pinSave').onclick=async()=>{
+const pin=$('pinNew').value;
+if(localStorage.getItem('dsx_pin'))return alert('Önce mevcut PIN’i kaldır.');
+if(!/^\d{4,}$/.test(pin))return alert('En az 4 rakam gir.');
+localStorage.setItem('dsx_pin',await hashPassword(pin));$('pinNew').value='';alert('PIN kaydedildi.');
+};
+$('pinRemove').onclick=async()=>{
+if(await hashPassword($('pinNew').value)!==localStorage.getItem('dsx_pin'))return alert('Kaldırmak için mevcut PIN’i kutuya yaz.');
+localStorage.removeItem('dsx_pin');$('pinNew').value='';alert('PIN kaldırıldı.');
+};
+renderEvents();renderFavs();convertMoney();
+// Ders programı
+let lessons=load('dsx_lessons',[]);
+const dayNames=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+function minutesUntil(l){
+const now=new Date(),[hh,mm]=l.time.split(':').map(Number);
+const n=((l.day-now.getDay()+7)%7)*1440+hh*60+mm-now.getHours()*60-now.getMinutes();
+return n<0?n+10080:n;
+}
+function renderLessons(){
+lessons.sort((a,b)=>(a.day+6)%7-(b.day+6)%7||a.time.localeCompare(b.time));
+const text=l=>`${dayNames[l.day]} ${l.time} · ${l.name}`;
+const save=()=>{store('dsx_lessons',lessons);renderLessons()};
+$('lessonList').replaceChildren(...lessons.map(l=>listRow(text(l),()=>{lessons.splice(lessons.indexOf(l),1);save()},()=>{l.name=ask('Ders',l.name);save()})));
+const next=[...lessons].sort((a,b)=>minutesUntil(a)-minutesUntil(b))[0];
+$('lessonSummary').textContent=next?'Sıradaki ders: '+text(next):'';
+}
+$('lessonAdd').onclick=()=>{
+const name=$('lessonName').value.trim(),time=$('lessonTime').value;
+if(!name||!time)return alert('Saat ve ders adı gir.');
+lessons.push({day:Number($('lessonDay').value),time,name});store('dsx_lessons',lessons);
+$('lessonName').value='';renderLessons();
+};
+setInterval(renderLessons,60000);
+// Su ve adım
+let health=load('dsx_health',[]);
+function today(){
+let t=health.find(x=>x.date===dayKey(0));
+if(!t){t={date:dayKey(0),water:0,steps:0};health.unshift(t)}
+return t;
+}
+function renderHealth(){
+const t=today();
+$('water').textContent=t.water;$('steps').textContent=t.steps.toLocaleString('tr-TR');
+$('healthList').textContent=health.slice(1,8).map(x=>`${x.date}: ${x.water} bardak, ${x.steps} adım`).join('\n');
+$('healthList').style.whiteSpace='pre-line';
+}
+const saveHealth=()=>{store('dsx_health',health);renderHealth()};
+$('waterPlus').onclick=()=>{today().water++;saveHealth()};
+$('waterMinus').onclick=()=>{const t=today();t.water=Math.max(0,t.water-1);saveHealth()};
+$('stepSave').onclick=()=>{today().steps=Math.max(0,Math.round(Number($('stepInput').value)||0));$('stepInput').value='';saveHealth()};
+// Kontrol turu
+const services=[
+['Kurlar','https://open.er-api.com/v6/latest/USD'],
+['IP ile konum','https://ipwho.is/'],
+['Hava durumu','https://api.open-meteo.com/v1/forecast?latitude=41&longitude=29&current=temperature_2m'],
+['Gerçek harita',GEO_URL],
+['Nüfus','https://api.worldbank.org/v2/country/TUR/indicator/SP.POP.TOTL?format=json&mrnev=1'],
+['Namaz vakitleri',`https://api.aladhan.com/v1/timings/${dayKey(0).split('-').reverse().join('-')}?latitude=41&longitude=29&method=13`],
+['Wikipedia','https://tr.wikipedia.org/api/rest_v1/page/summary/Ankara']
+];
+$('checkBtn').onclick=()=>{
+$('checkList').replaceChildren(...services.map(([name,url])=>{
+const p=document.createElement('p');p.textContent=name+': deneniyor...';
+getJSON(url).then(()=>p.textContent='✓ '+name+': çalışıyor').catch(e=>p.textContent='✗ '+name+': ulaşılamadı ('+e.message+')');
+return p;
+}));
+};
+// Sayfa gizleme
+$('hidePick').append(...pages.filter(b=>b.dataset.page!=='profile').map(b=>new Option(b.textContent,b.dataset.page)));
+$('hideToggle').onclick=()=>{
+const id=$('hidePick').value,hidden=load('dsx_hidden',[]),was=hidden.some(x=>x.id===id);
+store('dsx_hidden',was?hidden.filter(x=>x.id!==id):[...hidden,{id}]);
+showMenu('profile');
+$('hideMsg').textContent=was?'Sayfa menüde gösteriliyor.':'Sayfa menüden gizlendi.';
+};
+renderLessons();renderHealth();
+// XOX
+const xoxLines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let xox,xoxOver;
+const winner=p=>xoxLines.some(l=>l.every(i=>xox[i]===p));
+function finishXox(p){
+if(winner(p))$('xoxMsg').textContent=p==='X'?'Kazandın!':'Sistem kazandı.';
+else if(xox.every(Boolean))$('xoxMsg').textContent='Berabere.';
+else return false;
+return xoxOver=true;
+}
+function playXox(i){
+if(xoxOver||xox[i])return;
+xox[i]='X';
+if(!finishXox('X')){
+const empty=[...xox.keys()].filter(k=>!xox[k]);
+const completes=p=>empty.find(k=>{xox[k]=p;const w=winner(p);xox[k]='';return w});
+const move=completes('O')??completes('X')??(xox[4]?empty[Math.floor(Math.random()*empty.length)]:4);
+xox[move]='O';finishXox('O');
+}
+[...$('xoxBoard').children].forEach((b,k)=>b.textContent=xox[k]);
+}
+function newXox(){
+xox=Array(9).fill('');xoxOver=false;$('xoxMsg').textContent='Sen X’sin.';
+$('xoxBoard').replaceChildren(...xox.map((_,i)=>{const b=document.createElement('button');b.style.cssText='height:80px;font-size:30px';b.onclick=()=>playXox(i);return b}));
+}
+$('xoxNew').onclick=newXox;newXox();
+// Hafıza kartları
+let openCards=[],pairs=0,moves=0;
+function newMemory(){
+openCards=[];pairs=moves=0;$('memoryMsg').textContent='Eşleri bul.';
+const deck=[...'🍎🚀🐱⚽🎵🌙🔑🌵'];
+const all=[...deck,...deck];
+for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+const board=$('memoryBoard');
+board.replaceChildren(...all.map(icon=>{
+const b=document.createElement('button');b.textContent='?';b.style.cssText='height:64px;font-size:24px';
+b.onclick=()=>{
+if(openCards.length===2||b.textContent!=='?')return;
+b.textContent=icon;openCards.push(b);
+if(openCards.length<2)return;
+moves++;
+const [a,c]=openCards;
+if(a.textContent===c.textContent){
+openCards=[];
+$('memoryMsg').textContent=++pairs===8?`Bitti! ${moves} hamle.`:`Eşleşti (${pairs}/8).`;
+}else setTimeout(()=>{if(board.contains(a)){a.textContent=c.textContent='?';openCards=[]}},700);
+};
+return b;
+}));
+}
+$('memoryNew').onclick=newMemory;newMemory();
+// Yılan: sayfadan çıkınca bekler
+let snake,food,dir,lastDir,snakeTimer=0;
+const ctx=$('snakeCanvas').getContext('2d');
+function drawSnake(){
+ctx.clearRect(0,0,300,300);
+ctx.fillStyle='#ff6b6b';ctx.fillRect(food[0]*20,food[1]*20,18,18);
+ctx.fillStyle='#00ff75';snake.forEach(([x,y])=>ctx.fillRect(x*20,y*20,18,18));
+}
+const onSnake=(x,y)=>snake.some(s=>s[0]===x&&s[1]===y);
+function newFood(){do food=[Math.floor(Math.random()*15),Math.floor(Math.random()*15)];while(onSnake(...food))}
+function stepSnake(){
+if(!$('game').classList.contains('active')||!$('snakeGame').classList.contains('active'))return;
+lastDir=dir;
+const x=snake[0][0]+dir[0],y=snake[0][1]+dir[1];
+const eats=x===food[0]&&y===food[1];
+if(!eats)snake.pop();
+if(x<0||y<0||x>14||y>14||onSnake(x,y)){clearInterval(snakeTimer);$('snakeMsg').textContent+=' · Yandın!';return}
+snake.unshift([x,y]);
+if(eats){newFood();$('snakeMsg').textContent=`Skor: ${snake.length-3}`}
+drawSnake();
+}
+$('snakeStart').onclick=()=>{
+clearInterval(snakeTimer);
+snake=[[7,7],[6,7],[5,7]];dir=lastDir=[1,0];newFood();$('snakeMsg').textContent='Skor: 0';
+drawSnake();snakeTimer=setInterval(stepSnake,180);
+};
+function turn(x,y){if(lastDir&&(x!==-lastDir[0]||y!==-lastDir[1]))dir=[x,y]}
+document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>turn(...b.dataset.dir.split(',').map(Number)));
+document.addEventListener('keydown',e=>{
+const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+if(d&&$('snakeGame').classList.contains('active')&&$('game').classList.contains('active')){e.preventDefault();turn(...d)}
+});
+</script>
+<style>
+:root{color-scheme:light dark;--g:#3b6cf6;--bg:#f4f6fb;--p:#fff;--soft:#f0f3f9;--text:#1c2333;--muted:#5d6780;--line:#dfe4ee}
+@media(prefers-color-scheme:dark){:root{--bg:#12151d;--p:#1b1f2a;--soft:#242936;--text:#eef1f8;--muted:#a3adc2;--line:#303747}}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+header{background:var(--g);border:0;text-align:center}
+.logo{color:#fff;font-size:21px;font-weight:800}
+.sub{color:#fff;opacity:.85;font-size:12px}
+.menu,nav:not(.hidden){background:var(--bg)}
+nav:not(.hidden){gap:8px;padding:6px 10px 10px;scrollbar-width:none}
+#pageSearch{border-radius:99px;background:var(--p)}
+button{background:color-mix(in srgb,var(--g) 12%,var(--p));color:color-mix(in srgb,var(--g) 75%,var(--text));border:1px solid transparent;border-radius:12px;padding:11px 14px}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+nav button{border-radius:99px;padding:8px 16px;min-height:40px;font-size:12px}
+nav button.active,button.subtab.active{background:var(--g);color:#fff;border-color:transparent}
+#groupMenu{max-width:850px;margin:auto}
+#groupMenu button{background:transparent;color:var(--muted);padding:6px 2px;font-size:10.5px}
+#groupMenu button.active{background:color-mix(in srgb,var(--g) 15%,var(--p));color:color-mix(in srgb,var(--g) 75%,var(--text));border-color:transparent}
+.card{background:var(--p);box-shadow:0 4px 16px rgba(20,30,60,.05)}
+h2,h3{color:var(--text);line-height:1.3}
+p,label,.small,footer{color:var(--muted)}
+a{color:var(--g)}
+.small{font-size:12px}
+.stat{background:var(--soft);border:0;border-radius:14px;margin-bottom:6px}
+.stat b{color:color-mix(in srgb,var(--g) 80%,var(--text));overflow-wrap:anywhere}
+input,textarea,select{background:var(--soft);color:var(--text);border-radius:12px;min-height:44px}
+input[type=checkbox]{min-height:0;accent-color:var(--g)}
+.row>button{flex:1 1 auto}
+.row input,.row select{min-width:140px;margin:0}
+#terminalOutput,#aiChatBox{background:var(--soft);color:var(--text);border-radius:14px;margin-bottom:10px}
+.item{align-items:center}
+.danger{background:#fde8e8;color:#b42318}
+#mapWrap{background:var(--soft);border:0}
+.province{fill:color-mix(in srgb,var(--g) 18%,var(--p))}
+.province:hover{fill:color-mix(in srgb,var(--g) 45%,var(--p))}
+.geo-label{fill:var(--text)}
+.reflex-box{background:var(--soft);padding:40px 16px}
+.reflex-wait{background:color-mix(in srgb,#f59e0b 25%,var(--p));border-color:#f59e0b}
+.reflex-go{background:color-mix(in srgb,#22c55e 30%,var(--p));border-color:#22c55e}
+#qrResult img{background:#fff;padding:8px;border-radius:12px}
+@media(max-width:700px){
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+#groupMenu{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--p);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+}
+</style>
+<script>
+(()=>{
+document.querySelector('meta[name=viewport]').content+=',viewport-fit=cover';
+const renk={green:'#0d9488',blue:'#3b6cf6',purple:'#8b5cf6',gold:'#d97706'};
+const eski={'#00ff75':renk.blue,'#00d9ff':renk.blue,'#c77dff':renk.purple,'#ffbd39':renk.gold};
+Object.assign(themePresets,renk);
+$('theme').replaceChildren(
+new Option('Okyanus mavisi',renk.blue),new Option('Nane yeşili',renk.green),
+new Option('Lavanta moru',renk.purple),new Option('Gün batımı turuncusu',renk.gold));
+const kayitli=localStorage.getItem('dsx_theme');
+applyThemeValue(eski[kayitli]||kayitli||renk.blue);
+})();
+</script>
+<style id="app-gorunumu">
+#mainMenu{display:none!important}
+.sayfada header,.sayfada #pageSearch{display:none}
+#appBar{display:none;align-items:center;gap:10px;padding:8px 10px;max-width:850px;margin:auto}
+.sayfada #appBar{display:flex}
+#appBar b{font-size:18px}
+#tiles h3{margin:14px 4px 10px;font-size:14px;color:var(--muted);scroll-margin-top:80px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 8px;margin-bottom:8px}
+.tiles button{background:none;border:0;padding:0;color:var(--text);font-size:12px;font-weight:500;line-height:1.25}
+.tiles i{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 6px;border-radius:18px;font-style:normal;font-size:28px;background:color-mix(in srgb,var(--c) 18%,var(--p))}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;align-self:stretch;text-align:center}
+.tiles i{flex-shrink:0;margin:0 0 6px}
+body:not(.sayfada) .menu{position:static}
+</style>
+<style id="pro-tasarim">
+:root{--bg:#f6f7f9;--p:#fff;--soft:#f1f3f6;--text:#111827;--muted:#64748b;--line:#e5e7eb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--p:#171a21;--soft:#1f232c;--text:#f3f4f6;--muted:#9ca3af;--line:#2a2f3a}}
+header{background:var(--p);border-bottom:1px solid var(--line);text-align:left;padding:14px 18px}
+.logo{color:var(--text);font-size:17px}.sub{display:none}
+.card{border-radius:14px;box-shadow:none;padding:16px}
+h2{font-size:17px;font-weight:700}h3{font-size:15px}
+button{background:var(--p);color:var(--text);border:1px solid var(--line);border-radius:10px;font-weight:500}
+.card .row>button:first-of-type:not(.subtab),.card>button:first-of-type{background:var(--g);border-color:var(--g);color:#fff}
+button.danger{color:#dc2626}
+input,textarea,select,#pageSearch{border-radius:10px;background:var(--p);border:1px solid var(--line)}
+.stat{background:var(--soft);border-radius:10px}.stat b{color:var(--text);font-weight:700}
+#home .grid .stat:nth-child(-n+2){display:none}
+#tiles h3{text-align:left;font-weight:600}
+.tiles{gap:8px}
+.tiles button,.card .tiles button{background:var(--p);border:1px solid var(--line);border-radius:12px;padding:12px 3px;font-size:11px;color:var(--text)}
+.tiles i{width:32px;height:32px;background:none;color:var(--g)}
+svg.ik{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#groupMenu button .ik{display:block;margin:0 auto 2px;width:22px;height:22px}
+#groupMenu button.active{background:none;color:var(--g)}
+button,input,select,label,.reflex-box{touch-action:manipulation}
+@media(hover:none){button:hover{filter:none}}
+#home.tek-grup>:not(#tiles){display:none}
+#tiles>.hidden{display:none}
+*{transition:none!important;box-shadow:none!important}
+button:active{transform:none;opacity:.6}
+@supports not (color:color-mix(in srgb,red 50%,blue)){
+button,.card .tiles button{background:var(--p);color:var(--text)}
+nav button.active,button.subtab.active{background:var(--g);color:#fff}
+.province{fill:var(--soft)}
+.stat b{color:var(--text)}
+}
+</style>
+<script>
+const IK={"chat": "M4 5h16v11H9l-5 4z", "account": "M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 21c1-8 15-8 16 0", "terminal": "M4 5h16v14H4zM8 9l3 3-3 3M13 15h4", "ai": "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z", "files": "M3 6h6l2 2h10v11H3z", "qr": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2", "password": "M4 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M11 11l9-8M16 6l3 3", "calc": "M6 3h12v18H6zM9 7h6M9 12h1M14 12h1M9 16h1M14 16h1", "convert": "M4 8h15l-4-4M20 16H5l4 4", "timer": "M4 13a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 9v4l3 2M9 2h6", "habits": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M8 12l3 3 5-6", "texttools": "M5 6h14M5 11h14M5 16h9", "map": "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15", "weather": "M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7z", "markets": "M3 17l6-6 4 4 8-8M15 7h6v6", "notifications": "M6 17V10a6 6 0 0 1 12 0v7zM4 17h16M10 21h4", "population": "M6 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M3 20c0-8 12-8 12 0M16 5a3 3 0 0 1 0 6M18 14c3 1 3 4 3 6", "network": "M2 9q10-9 20 0M5 13q7-6 14 0M8.5 16.5q3.500-3 7 0M12 20h0", "notes": "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", "vault": "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4", "game": "M6 8h12c4 0 5 10 2 10l-4-3H8l-4 3C1 18 2 8 6 8zM8 10v4M6 12h4M16 12h0", "money": "M3 6h17v14H3zM3 10h17M15 15h2", "calendar": "M4 5h16v14H4zM4 10h16M8 3v4M16 3v4", "events": "M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z", "fx": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M7 10h10l-3-3M17 14H7l3 3", "lessons": "M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zM12 6v14", "health": "M12 3s7 7 7 11a7 7 0 0 1-14 0c0-4 7-11 7-11z", "check": "M3 12h4l3-8 4 16 3-8h4", "profile": "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M12 2v3M12 19v3M2 12h3M19 12h3", "home": "M3 11l9-8 9 8M5 10v11h14V10", "personal": "M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 21c1-8 15-8 16 0", "tools": "M14 6a5 5 0 0 0 6 6l-9 9-5-5 9-9zM14 6l3-3", "info": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 11v6M12 7h0", "fun": "M6 8h12c4 0 5 10 2 10l-4-3H8l-4 3C1 18 2 8 6 8zM8 10v4M6 12h4M16 12h0"};
+const dsxIkon=id=>`<svg class="ik" viewBox="0 0 24 24"><path d="${IK[id]||''}"/></svg>`;
+(()=>{
+const ad=t=>t.replace(/[^\s]+/g,w=>/^(QR|XOX|PIN|JSON|IP|TL|YZ|USD|EUR|TRY|DSX)\b/.test(w)?w:w.toLocaleLowerCase('tr-TR')).replace(/\p{L}/u,h=>h.toLocaleUpperCase('tr-TR'));
+const duzelt=()=>document.querySelectorAll('main button,main h2,main h3,#groupMenu button').forEach(e=>{
+e.childNodes.forEach(n=>{
+const t=n.nodeValue;
+if(n.nodeType===3&&t.length>1&&t!=='Super Tool'&&/\p{L}{2}/u.test(t)&&t===t.toLocaleUpperCase('tr-TR')){const y=ad(t);if(y!==t)n.nodeValue=y}
+});
+});
+document.querySelectorAll('#groupMenu button').forEach(b=>{
+const etiket=b.lastChild.textContent.trim();
+b.innerHTML=dsxIkon(b.dataset.group);b.append(etiket);
+});
+duzelt();
+let bekliyor=false;
+new MutationObserver(()=>{if(bekliyor)return;bekliyor=true;requestAnimationFrame(()=>{bekliyor=false;duzelt()})}).observe(document.querySelector('main'),{childList:true,subtree:true});
+})();
+</script>
+<script>
+(()=>{
+const info={account:'👤 Hesap',terminal:'💻 Terminal',chat:'💬 Sohbet',ai:'🤖 YZ Asistan',files:'📁 Dosyalar',qr:'🔳 QR',password:'🔑 Parola',calc:'🧮 Hesap Makinesi',convert:'📏 Birim',timer:'⏱️ Sayaç',habits:'✅ Alışkanlık',texttools:'🔤 Metin',map:'🗺️ Harita',weather:'⛅ Hava',markets:'📈 Piyasa',notifications:'🔔 Bildirim',population:'👥 Nüfus',network:'📶 Ağ',notes:'📝 Notlar',vault:'🔒 Kasa',game:'🎮 Oyunlar',money:'💰 Harcama',calendar:'📅 Takvim',events:'🎉 Özel Günler',fx:'💱 Çevirici',lessons:'📚 Dersler',health:'💧 Su ve Adım',check:'🩺 Kontrol',profile:'⚙️ Ayarlar'};
+const groups=[['personal','Kişisel','#8b5cf6'],['tools','Araçlar','#3b6cf6'],['info','Bilgi','#0d9488'],['fun','Oyun','#d97706']];
+const box=document.createElement('div');box.id='tiles';$('home').prepend(box);
+const bar=document.createElement('div');bar.id='appBar';
+const back=document.createElement('button');back.textContent='‹ Geri';
+const title=document.createElement('b');
+bar.append(back,title);document.querySelector('.menu').prepend(bar);
+function render(){
+const hidden=load('dsx_hidden',[]).map(x=>x.id);
+box.replaceChildren(...groups.flatMap(([g,name,color])=>{
+const h=document.createElement('h3');h.textContent=name;h.id='grup-'+g;
+const grid=document.createElement('div');grid.className='tiles';grid.style.setProperty('--c',color);
+menuGroups[g].filter(id=>!hidden.includes(id)).forEach(id=>{
+const [icon,...words]=info[id].split(' ');
+const b=document.createElement('button'),i=document.createElement('i');
+i.innerHTML=dsxIkon(id);b.append(i,words.join(' '));b.onclick=()=>show(id);grid.append(b);
+});
+return [h,grid];
+}));
+}
+const oldShow=show;
+show=id=>{
+oldShow(id);
+const now=document.querySelector('.page.active').id;
+document.body.classList.toggle('sayfada',now!=='home');
+$('home').classList.remove('tek-grup');
+if(now==='home')render();
+else title.textContent=info[now].slice(info[now].indexOf(' ')+1);
+window.scrollTo(0,0);
+};
+back.onclick=()=>show('home');
+document.querySelectorAll('#groupMenu button').forEach(b=>b.onclick=()=>{
+show('home');
+const g=b.dataset.group;
+if(g==='home')return;
+document.querySelectorAll('#groupMenu button').forEach(x=>x.classList.toggle('active',x===b));
+[...box.children].forEach((el,i)=>el.classList.toggle('hidden',box.children[i-i%2].id!=='grup-'+g));
+$('home').classList.add('tek-grup');
+});
+render();
+})();
+</script>
+<script id="asistan-v3">
+(()=>{
+const sec=a=>a[Math.floor(Math.random()*a.length)];
+const saat=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const tarih=o=>new Date().toLocaleDateString('tr-TR',o);
+const sohbet=[
+[/^((selam|merhaba) )?(nasılsın|nasılsınız|naber|ne haber|nbr)$/,()=>sec(['İyiyim, teşekkür ederim! Sen nasılsın?','Gayet iyiyim. Senin günün nasıl geçiyor?'])],
+[/^(ben de )?(iyiyim|iyi|süper|harikayım)( teşekkürler| sağ ol)?$/,()=>'Bunu duymak güzel! Sana nasıl yardımcı olabilirim?'],
+[/^(kötüyüm|iyi değilim|üzgünüm|canım sıkkın|moralim bozuk)$/,()=>'Bunu duyduğuma üzüldüm. Güvendiğin biriyle konuşmak iyi gelebilir. İstersen ne olduğunu anlatabilirsin.'],
+[/^(günaydın)$/,()=>'Günaydın! Güzel bir gün olsun.'],
+[/^(iyi geceler)$/,()=>'İyi geceler, tatlı rüyalar.'],
+[/^(iyi akşamlar|iyi günler)$/,()=>'Sana da! Nasıl yardımcı olabilirim?'],
+[/^(teşekkürler|teşekkür ederim|sağ ol|sağol|eyvallah)$/,()=>'Rica ederim!'],
+[/^(görüşürüz|hoşça kal|bay bay|bye)$/,()=>'Görüşürüz, kendine iyi bak!'],
+[/^(adın ne|sen kimsin|ismin ne)$/,()=>'Ben Super Tool asistanıyım.'],
+[/^(ne yapıyorsun|napıyorsun|napıyon)$/,()=>'Senden soru bekliyorum.'],
+[/^saat( kaç)?$/,()=>'Saat '+saat()],
+[/^(bugün )?(günlerden ne|hangi gün)$/,()=>'Bugün '+tarih({weekday:'long'})],
+[/^(bugün )?(tarih ne|ayın kaçı|bugünün tarihi)$/,()=>'Bugün '+tarih({day:'numeric',month:'long',year:'numeric'})],
+[/^(hangi yıldayız|yıl kaç)$/,()=>'Yıl '+new Date().getFullYear()],
+[/^(zar at)$/,()=>'🎲 '+(1+Math.floor(Math.random()*6))],
+[/^(yazı tura( at)?)$/,()=>sec(['Yazı','Tura'])],
+[/^((bana )?(bir )?(fıkra|şaka)( anlat| yap)?)$/,()=>sec(['Temel saatini denize düşürmüş, "Neyse, zaman su gibi akıyor" demiş.','Matematik kitabı neden üzgünmüş? Çünkü çok problemi varmış.'])]
+];
+const eski=resolveSingleAIStep;
+resolveSingleAIStep=async raw=>{
+const q=String(raw||'').trim();
+const wiki=q.match(/^\/(wiki|wıkı|wİkİ)(?:\s+(.*))?$/i);
+if(wiki){
+if(!wiki[2])return 'Kullanım: /wiki konu (örnek: /wiki satürn)';
+if(!navigator.onLine)return 'Wikipedia için internet gerekir.';
+return await fetchWikipediaSummary(wiki[2])||'Wikipedia’da bulunamadı.';
+}
+const low=q.toLocaleLowerCase('tr-TR').replace(/[?!.,]+$/g,'').replace(/\s+/g,' ');
+const hit=sohbet.find(([r])=>r.test(low));
+if(hit)return hit[1]();
+const yuzde=low.match(/^(\d+(?:[.,]\d+)?)\D*?yüzde (\d+(?:[.,]\d+)?)/);
+const sayi=x=>Number(x.replace(',','.'));
+if(yuzde)return 'Sonuç: '+formatNum(sayi(yuzde[1])*sayi(yuzde[2])/100);
+const islem=low.replace(/ artı /g,'+').replace(/ eksi /g,'-').replace(/ (çarpı|kere|x) /g,'*').replace(/ bölü /g,'/').replace(/\s*(kaç (eder|yapar)|kaçtır|kaç|=)$/,'');
+const sonuc=evalMath(islem);
+if(sonuc!==null&&/\d\s*[+\-*/%]/.test(islem))return 'Sonuç: '+formatNum(sonuc);
+$('useWikiAI').checked=false;
+const cevap=await eski(q);
+return cevap.startsWith('Wikipedia araması kapalı')?'Bunu henüz bilmiyorum. Ansiklopedi bilgisi için "/wiki '+q+'" yazabilirsin.':cevap;
+};
+$('useWikiAI').closest('label').classList.add('hidden');
+$('aiInput').placeholder='Mesaj yaz (Wikipedia için /wiki konu)';
+$('aiChatBox').textContent='Merhaba! Benimle sohbet edebilir, hesap yaptırabilirsin.\nÖrnekler: "nasılsın", "12 çarpı 8", "200 ün yüzde 15 i", "/wiki satürn"';
+document.querySelector('#ai .card > p').textContent='Sohbet ve basit sorular cihazında çalışır. Wikipedia yalnızca /wiki yazınca kullanılır.';
+})();
+</script>
+<script id="yz-baglanti">
+(()=>{
+const onceki=resolveSingleAIStep;
+let gecmis=[];
+resolveSingleAIStep=async raw=>{
+const q=String(raw||'').trim();
+if(q==='/bagla'){
+const url=(prompt('Worker adresi (https://...)')||'').trim();
+if(!url.startsWith('https://'))return 'Bağlantı kurulmadı. Adres https:// ile başlamalı.';
+const sifre=prompt('Belirlediğin parola (SIFRE)')||'';
+localStorage.setItem('dsx_yz',JSON.stringify({url,sifre}));
+return 'Adres kaydedildi. Şimdi bir soru sorarak dene.';
+}
+if(q==='/ayir'){localStorage.removeItem('dsx_yz');gecmis=[];return 'Yapay zekâ bağlantısı kaldırıldı.'}
+const yerel=await onceki(q);
+const ayar=load('dsx_yz',null);
+if(!ayar||!yerel.startsWith('Bunu henüz bilmiyorum'))return yerel;
+const soru=[...gecmis,{role:'user',text:q}];
+try{
+const r=await fetch(ayar.url,{method:'POST',headers:{'content-type':'application/json','x-sifre':encodeURIComponent(ayar.sifre)},body:JSON.stringify({gecmis:soru}),signal:AbortSignal.timeout(30000)});
+const d=await r.json();
+if(r.ok)gecmis=[...soru,{role:'model',text:d.cevap}].slice(-8);
+return d.cevap;
+}catch(e){return 'Yapay zekâya ulaşılamadı. İnterneti ve adresi kontrol et.'}
+};
+})();
+</script>
+<style>#appBar button{min-width:96px;min-height:52px;font-size:16px;touch-action:manipulation}</style>
+<script id="geri-duzeltme">
+(()=>{
+const tus=document.querySelector('#appBar button'),h=window.history;
+const onceki=show;
+let kayit=false;
+show=id=>{
+onceki(id);
+const evde=$('home').classList.contains('active');
+try{
+if(!evde&&!kayit){h.pushState({dsx:1},'');kayit=true}
+else if(evde&&kayit){kayit=false;h.back()}
+}catch(x){}
+};
+window.addEventListener('popstate',()=>{
+if($('home').classList.contains('active'))return;
+kayit=false;show('home');
+});
+const git=ev=>{ev.preventDefault();if(document.activeElement)document.activeElement.blur();show('home')};
+tus.onclick=git;
+tus.addEventListener('touchend',git);
+})();
+</script>
+<script id="sohbet">
+// Supabase bilgilerini tırnakların içine yaz. SADECE "publishable" (veya anon) anahtar!
+const SOHBET_URL='https://aypvaujhmvsvqpkcbyix.supabase.co';
+const SOHBET_KEY='sb_publishable_e8lbiHMtfNzMeX_ydf41sA_XGE0RDH3';
+(()=>{
+const durum=t=>$('chatDurum').textContent=t;
+const hazir=()=>SOHBET_URL&&SOHBET_KEY;
+async function istek(yol,secenek={}){
+const h={apikey:SOHBET_KEY,'content-type':'application/json'};
+if(secenek.don)h.Prefer='return=representation';
+if(SOHBET_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SOHBET_KEY;
+const r=await fetch(SOHBET_URL.replace(/\/$/,'')+'/rest/v1/'+yol,{...secenek,headers:h});
+if(!r.ok)throw new Error(r.status);
+return r;
+}
+let son='',yonetici='';
+let sahip=localStorage.getItem('dsx_sahip');
+if(!sahip){sahip=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(36)).join('');localStorage.setItem('dsx_sahip',sahip)}
+async function sil(id){
+try{
+const r=await istek('rpc/mesaj_sil',{method:'POST',body:JSON.stringify({mesaj_id:id,anahtar:yonetici||sahip})});
+if(!await r.json())return durum('Silinemedi. Parola yanlış veya mesaj sana ait değil.');
+son='';await yukle();
+}catch(e){durum('Silinemedi.')}
+}
+const yb=document.createElement('button');yb.textContent='Yönetici';
+yb.onclick=()=>{yonetici=yonetici?'':(prompt('Yönetici parolası')||'');yb.textContent=yonetici?'Yöneticiden çık':'Yönetici';son='';yukle()};
+$('chatDurum').after(yb);
+async function yukle(){
+if(!$('chat').classList.contains('active')||document.hidden)return;
+if(!hazir())return durum('Sohbet henüz kurulmadı.');
+try{
+const liste=await(await istek('mesajlar?select=id,ad,metin,zaman&order=id.desc&limit=50')).json();
+const yeni=liste.map(m=>m.id).join()||'bos';
+durum('');
+if(yeni===son)return;
+son=yeni;
+$('chatKutu').replaceChildren(...liste.reverse().map(m=>{
+const p=document.createElement('p');p.style.overflowWrap='anywhere';
+const b=document.createElement('b');
+b.textContent=m.ad+' · '+new Date(m.zaman).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+p.append(b,document.createElement('br'),m.metin);
+if(yonetici||load('dsx_mesajlarim',[]).includes(m.id)){
+const x=document.createElement('button');x.textContent='Sil';x.style.cssText='margin-left:8px;min-height:32px;padding:2px 10px';x.onclick=()=>sil(m.id);p.append(x);
+}
+return p;
+}));
+$('chatKutu').scrollTop=$('chatKutu').scrollHeight;
+}catch(e){durum('Mesajlar alınamadı.')}
+}
+let mesgul=false;
+async function gonder(){
+const ad=$('chatAd').value.trim(),metin=$('chatMetin').value.trim();
+if(!hazir())return durum('Sohbet henüz kurulmadı.');
+if(!ad||!metin)return durum('Takma ad ve mesaj yaz.');
+if(mesgul)return;
+mesgul=true;
+try{
+const r=await istek('mesajlar?select=id',{method:'POST',don:true,body:JSON.stringify({ad,metin,sahip})});
+const [yeniMesaj]=await r.json();
+localStorage.setItem('dsx_mesajlarim',JSON.stringify([...load('dsx_mesajlarim',[]),yeniMesaj.id].slice(-200)));
+localStorage.setItem('dsx_takma',ad);$('chatMetin').value='';await yukle();
+}catch(e){durum('Mesaj gönderilemedi.')}
+mesgul=false;
+}
+$('chatAd').value=localStorage.getItem('dsx_takma')||'';
+$('chatGonder').onclick=gonder;
+$('chatMetin').onkeydown=e=>{if(e.key==='Enter')gonder()};
+document.querySelectorAll('[data-page="chat"]').forEach(b=>b.addEventListener('click',yukle));
+setInterval(yukle,4000);
+})();
+</script>
+</body>
+</html>
